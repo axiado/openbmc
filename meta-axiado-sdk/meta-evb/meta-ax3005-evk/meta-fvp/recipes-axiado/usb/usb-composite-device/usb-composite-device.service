@@ -1,0 +1,11 @@
+[Unit]
+Description=Enable USB ECM and LSTP Bridge Composite Device
+After=phosphor-ipmi-host.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/usb-composite-device.sh
+
+[Install]
+WantedBy=multi-user.target
