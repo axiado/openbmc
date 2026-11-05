@@ -1,5 +1,5 @@
-# BU2A-559
-SRCREV = "9f8c6e063856dd754e4b523122c94600462ca7e5"
+# BU2A-564
+SRCREV = "5f908e2c39ef322c49cca3969e144e584281bfc1"
 SRCBRANCH = "release/release-u-0.2.0"
 SRC_URI = "git://bitbucket.org/ax-engg/kernel-6.18.git;protocol=https;branch=${SRCBRANCH}"
 

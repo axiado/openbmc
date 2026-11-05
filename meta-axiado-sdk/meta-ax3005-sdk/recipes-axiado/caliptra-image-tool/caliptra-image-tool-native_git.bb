@@ -4,7 +4,7 @@ DESCRIPTION = "Axiado flash tool for Caliptra image generation"
 LICENSE = "CLOSED"
 
 SRCREV = "49036347f777a3771c63c44c1f7f657b23f98fad"
-SRC_URI = "gitsm://git@github.com/axiado/caliptra_img_gen;protocol=ssh;branch=develop"
+SRC_URI = "git://git@github.com/axiado/caliptra_img_gen;protocol=ssh;branch=develop"
 
 inherit cargo native
 
