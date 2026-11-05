@@ -1,6 +1,6 @@
 require recipes-bsp/u-boot/u-boot-axiado.inc
 
-SRCREV = "18712c51f68656fd181e703b409734a3123e34ed"
+SRCREV = "0941091e6f20258c74c22163bc7cda63b407d357"
 SRCBRANCH = "master"
 SRC_URI = "git://github.com/axiado/u-boot-ax3005;protocol=https;branch=${SRCBRANCH}"
 

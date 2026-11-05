@@ -1,4 +1,4 @@
-SRCREV = "810632dbaa8e2cf6c830264cf1d00270d63721be"
+SRCREV = "067a4655abeb47c714f886b7177c36d48da908df"
 SRCBRANCH = "dev-6.18-axiado"
 SRC_URI = "git://github.com/axiado/linux-axiado;protocol=https;branch=${SRCBRANCH}"
 

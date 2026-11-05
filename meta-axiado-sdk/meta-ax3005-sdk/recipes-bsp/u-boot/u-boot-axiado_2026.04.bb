@@ -1,7 +1,7 @@
 require recipes-bsp/u-boot/u-boot-axiado.inc
 
-# BU2A-559
-SRCREV = "921f7a1a63198c76ab7ddc7ae433d5692b3580b8"
+# BU2A-564
+SRCREV = "e9e046dd7f1e0e33b4db2baed8fb9b780cf9be1c"
 SRCBRANCH = "release/release-u-0.2.0"
 SRC_URI = "git://bitbucket.org/ax-engg/u-boot_ultra.git;protocol=https;branch=${SRCBRANCH}"
 

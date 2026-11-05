@@ -1,5 +1,6 @@
 require kw-hal-src.inc
 require ax-hal-src.inc
+require ax-osal-src.inc
 require bali-hal-src.inc
 require sysmgr-src.inc
 require sbl-src.inc
@@ -15,6 +16,7 @@ SRCREV_FORMAT = "kw-hal_ax-hal_bali-hal_sysmgr_sbl_cmake-tools"
 
 SRC_URI = "${SRC_URI_KW_HAL};name=kw-hal \
            ${SRC_URI_AX_HAL};name=ax-hal;destsuffix=${P}/ax_hal \
+           ${SRC_URI_AX_OSAL};name=ax-osal;destsuffix=${P}/ax_osal \
            ${SRC_URI_BALI_HAL};name=bali-hal;destsuffix=${P}/bali_hal \
            ${SRC_URI_SYSMGR};name=sysmgr;destsuffix=${P}/sysmgr_ultra \
            ${SRC_URI_SBL};name=sbl;destsuffix=${P}/boot \
