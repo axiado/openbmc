@@ -1,4 +1,4 @@
-SRCREV = "c0bffa4d9e9d3afea591ca9221e4573fe346a8c3"
+SRCREV = "74bcc8f72339c4df160beebc1ada05639eb6816e"
 SRCBRANCH = "release/release-0.18.0"
 SRC_URI = "git://bitbucket.org/ax-engg/kernel-6.6.git;protocol=https;branch=${SRCBRANCH}"
 

@@ -7,6 +7,8 @@ PV = "1.0+git"
 
 SRC_URI = "file://ax3000-fw-update"
 
+INSANE_SKIP:${PN} = "already-stripped"
+
 do_install() {
     install -d ${D}${bindir}
     install -m 0755 ${UNPACKDIR}/ax3000-fw-update ${D}${bindir}
