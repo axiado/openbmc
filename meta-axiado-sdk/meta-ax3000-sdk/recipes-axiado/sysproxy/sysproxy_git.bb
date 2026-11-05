@@ -11,6 +11,7 @@ SRC_URI = "file://sysproxy.service \
            file://sysmgr_proxy \
            "
 
+INSANE_SKIP:${PN} = "already-stripped"
 ERROR_QA:remove = "buildpaths"
 WARNNING_QA:append = "buildpaths"
 
