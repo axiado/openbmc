@@ -19,7 +19,7 @@
   - `kernel`             : 6.18.20
   - `Logmgr`             : Axiado log manager
   - `Caliptra-sw`        : Caliptra firmware and software
-  - `Kw-hal`             : A hardware abstraction layer (HAL) SDK with FreeRTOS integration
+  - `SBL`                : Axiado Secondary Bootloader
   - `Optee-os`           : OP-TEE Trusted OS
   - `Trusted-firmware-a` : Trusted Firmware for A profile Arm CPUs
   - `Irot`               : Axiado iRoT firmware
