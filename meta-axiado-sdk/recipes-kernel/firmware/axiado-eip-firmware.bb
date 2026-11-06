@@ -9,6 +9,8 @@ SRC_URI = "file://firmware_eip207_ifpp.bin \
            file://firmware_eip207_opue.bin \
            "
 
+S = "${UNPACKDIR}"
+
 do_install() {
     install -d ${D}${nonarch_base_libdir}/firmware
     install -m 0644 ${UNPACKDIR}/firmware_eip207_ifpp.bin ${D}${nonarch_base_libdir}/firmware/

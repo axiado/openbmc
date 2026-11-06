@@ -5,6 +5,8 @@ LICENSE = "CLOSED"
 
 LIC_FILES_CHKSUM ?= "file://${COREBASE}/meta-axiado-sdk/COPYING.axiado;md5=3da9cfbcb788c80a0384361b4de20420"
 
+S = "${UNPACKDIR}"
+
 SRC_URI += "file://tcu-reset.sh"
 
 do_install:append() {
