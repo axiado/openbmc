@@ -1,0 +1,11 @@
+[Unit]
+Description=Clamp advertised TCP MSS on the Host-FIFO interface
+Before=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ax-mss-clamp
+
+[Install]
+WantedBy=multi-user.target
