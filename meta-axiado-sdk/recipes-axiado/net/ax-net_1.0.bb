@@ -21,6 +21,8 @@ inherit obmc-phosphor-systemd
 DEPENDS += "systemd"
 RDEPENDS:${PN} += "bash"
 
+S = "${UNPACKDIR}"
+
 do_install() {
         install -d ${D}/etc/eip/scripts/
         install -m 0777 ${UNPACKDIR}/config_eip_ns.sh ${D}/etc/eip/scripts/

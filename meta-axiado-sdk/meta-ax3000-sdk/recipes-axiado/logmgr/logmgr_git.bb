@@ -7,6 +7,8 @@ PV = "1.0+git"
 
 inherit obmc-phosphor-systemd
 
+S = "${UNPACKDIR}"
+
 SRC_URI = "file://ax_logger.service \
            file://ax_logger \
            "

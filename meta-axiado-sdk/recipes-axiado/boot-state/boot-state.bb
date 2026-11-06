@@ -8,4 +8,7 @@ PV = "1.0"
 LIC_FILES_CHKSUM ?= "file://${COREBASE}/meta-axiado-sdk/COPYING.axiado;md5=3da9cfbcb788c80a0384361b4de20420"
 
 inherit obmc-phosphor-systemd
+
 RDEPENDS:${PN} = "bash libubootenv-bin"
+
+S = "${UNPACKDIR}"
