@@ -56,6 +56,5 @@ do_deploy() {
 }
 
 FILES:${PN} += "${nonarch_base_libdir}/firmware/caliptra/image-bundle.bin"
-FILES:${PN}-dev += "${includedir}/caliptra/*.h"
 
 addtask do_deploy before do_build after do_install
