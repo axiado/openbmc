@@ -7,5 +7,3 @@ do_install:append() {
     install -m 0644 ${UNPACKDIR}/mctpmbox0.rules \
         ${D}${nonarch_base_libdir}/udev/rules.d/
 }
-
-#FILES:${PN} += "${sysconfdir}/udev/rules.d/mctpmbox0.rules"
