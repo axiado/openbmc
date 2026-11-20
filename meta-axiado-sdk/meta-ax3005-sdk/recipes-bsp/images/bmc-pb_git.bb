@@ -4,13 +4,8 @@ require recipes-bsp/images/bmc-pb.inc
 SRCREV = "05a9757b03f3f414d32b362d8ae8fd273d072657"
 SRCBRANCH = "master"
 SRC_URI = "git://git@github.com/axiado/bmc_pb;protocol=ssh;branch=${SRCBRANCH}"
-SRC_URI += "file://ax-images.toml"
 
 PV = "1.0+git"
-
-do_configure() {
-    install -m 0644 ${UNPACKDIR}/ax-images.toml ${S}/ax3005
-}
 
 do_install:append() {
     cp -r ${S}/ax3005/* ${D}${datadir}/axiado

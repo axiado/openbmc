@@ -3,7 +3,7 @@ DESCRIPTION = "Axiado signing tool for Caliptra images"
 
 LICENSE = "CLOSED"
 
-SRCREV = "42b66432febd0dd642793f742ba70d47350c9072"
+SRCREV = "b228bb80039a385795f39e50fbd64c7b12c3c2d9"
 SRC_URI = "git://git@github.com/axiado/crypto;protocol=ssh;branch=develop"
 
 inherit cargo native
