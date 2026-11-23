@@ -33,6 +33,7 @@ CHASSIS_DEFAULT_TARGETS:append = " \
 HOST_DEFAULT_TARGETS:remove = " \
     obmc-host-warm-reboot@{}.target.requires/xyz.openbmc_project.Ipmi.Internal.SoftPowerOff.service \
     obmc-host-warm-reboot@{}.target.wants/pldmSoftPowerOff.service \
+    obmc-chassis-poweron@{}.target.wants/phosphor-reset-host-recovery@{}.service \
 "
 
 HOST_DEFAULT_TARGETS:append = " \
