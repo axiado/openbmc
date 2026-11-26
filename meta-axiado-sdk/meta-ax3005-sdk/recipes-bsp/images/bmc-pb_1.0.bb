@@ -1,7 +1,7 @@
 require recipes-bsp/images/bmc-pb.inc
 
-# BU2A-564
-SRCREV = "755788b47372ff08eaec350bf41fd4e783537aa1"
+# BU2A-567
+SRCREV = "c4ea7ed035de31227b61b6e083cc12c43fbab7b8"
 SRCBRANCH = "master"
 SRC_URI = "git://bitbucket.org/ax-engg/ax-bsp-prebuild.git;protocol=https;branch=${SRCBRANCH}"
 
