@@ -2,7 +2,7 @@ require recipes-bsp/u-boot/u-boot-axiado.inc
 
 DEPENDS += "bc-native"
 
-SRCREV = "b08355f003675f0ed0043af40b20645b2439f7a8"
+SRCREV = "f7d4133938378f9a01cfa8fa84f87105cd6b7450"
 SRCBRANCH = "u-boot-2019.04-axiado"
 SRC_URI = "git://github.com/axiado/u-boot-axiado;protocol=https;branch=${SRCBRANCH}"
 SRC_URI += "file://u-boot-axiado-env"
