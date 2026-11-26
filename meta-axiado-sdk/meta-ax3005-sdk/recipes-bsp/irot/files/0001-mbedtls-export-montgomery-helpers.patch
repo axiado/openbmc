@@ -1,0 +1,75 @@
+From 5027780658b51366b9863a3a0149b34e0016ced2 Mon Sep 17 00:00:00 2001
+From: Kuan-Jui Chiu <kchiu@axiado.com>
+Date: Thu, 26 Nov 2026 21:49:06 -0800
+Subject: [PATCH] mbedtls: export the Montgomery helpers the fTPM MPI layer
+ needs
+
+Rebased onto Mbed-TLS v2.28.9, whose reformatted sources and already-public
+mbedtls_mpi_montmul()/mbedtls_mpi_montmul_init() made the previous patch fail
+to apply.
+
+Upstream-Status: Inappropriate [Axiado platform-specific Cortex-R52 adaptation]
+Signed-off-by: Kuan-Jui Chiu <kchiu@axiado.com>
+---
+ include/mbedtls/bignum.h | 15 +++++++++++++++
+ library/bignum.c         | 11 +++++++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/include/mbedtls/bignum.h b/include/mbedtls/bignum.h
+index fb0ca15ffc..4eb1b79663 100644
+--- a/include/mbedtls/bignum.h
++++ b/include/mbedtls/bignum.h
+@@ -857,6 +857,21 @@ int mbedtls_mpi_mod_mpi(mbedtls_mpi *R, const mbedtls_mpi *A,
+ int mbedtls_mpi_mod_int(mbedtls_mpi_uint *r, const mbedtls_mpi *A,
+                         mbedtls_mpi_sint b);
+ 
++/*
++ * Montgomery helpers exposed for the Axiado fTPM MPI descriptor
++ * (ftpm/.../crypt/src/Mbedtls/Mbedtls_mpi_Ltc_desc.c), which implements the
++ * TPM's math layer on top of mbedtls and needs Montgomery reduction directly.
++ *
++ * Upstream v2.28.9 already exports mbedtls_mpi_montmul(), but keeps
++ * mpi_montred() static and offers only mbedtls_mpi_montmul_init(), whose
++ * signature differs from what the fTPM calls. These are thin wrappers; the
++ * internals are unchanged.
++ */
++void mbedtls_mpi_montg_init(mbedtls_mpi_uint *mm, const mbedtls_mpi *N);
++
++void mbedtls_mpi_montred(mbedtls_mpi *A, const mbedtls_mpi *N,
++                         mbedtls_mpi_uint mm, const mbedtls_mpi *T);
++
+ /**
+  * \brief          Perform a sliding-window exponentiation: X = A^E mod N
+  *
+diff --git a/library/bignum.c b/library/bignum.c
+index fadd9e9cc2..ce576677e9 100644
+--- a/library/bignum.c
++++ b/library/bignum.c
+@@ -1921,6 +1921,11 @@ mbedtls_mpi_uint mbedtls_mpi_montmul_init(const mbedtls_mpi_uint *N)
+     return ~x + 1;
+ }
+ 
++void mbedtls_mpi_montg_init(mbedtls_mpi_uint *mm, const mbedtls_mpi *N)
++{
++    *mm = mbedtls_mpi_montmul_init(N->p);
++}
++
+ void mbedtls_mpi_montmul(mbedtls_mpi *A,
+                          const mbedtls_mpi *B,
+                          const mbedtls_mpi *N,
+@@ -1988,6 +1993,12 @@ static void mpi_montred(mbedtls_mpi *A, const mbedtls_mpi *N,
+     mbedtls_mpi_montmul(A, &U, N, mm, T);
+ }
+ 
++void mbedtls_mpi_montred(mbedtls_mpi *A, const mbedtls_mpi *N,
++                         mbedtls_mpi_uint mm, const mbedtls_mpi *T)
++{
++    mpi_montred(A, N, mm, T);
++}
++
+ /**
+  * Select an MPI from a table without leaking the index.
+  *
+-- 
+2.34.1
+

@@ -1,5 +1,5 @@
-# BU2A-564
-SRCREV = "5f908e2c39ef322c49cca3969e144e584281bfc1"
+# BU2A-567
+SRCREV = "e7e86ff1ecdbf276ea1d900fa4bfee4f5d78107c"
 SRCBRANCH = "release/release-u-0.2.0"
 SRC_URI = "git://bitbucket.org/ax-engg/kernel-6.18.git;protocol=https;branch=${SRCBRANCH}"
 SRC_URI += "file://iptables.cfg"
