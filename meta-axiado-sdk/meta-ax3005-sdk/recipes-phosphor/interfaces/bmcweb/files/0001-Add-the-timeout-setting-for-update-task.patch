@@ -1,0 +1,69 @@
+From d69a73b3643dd16ead5255f70988f840c01c6372 Mon Sep 17 00:00:00 2001
+From: Kuan-Jui Chiu <kchiu@axiado.com>
+Date: Mon, 30 Nov 2026 18:31:55 -0800
+Subject: [PATCH] Add the timeout setting for update task
+
+Upstream-Status: Inappropriate [Axiado SoC adaptation]
+Signed-off-by: Kuan-Jui Chiu <kchiu@axiado.com>
+---
+ config/meson.build                  | 2 +-
+ meson.options                       | 9 +++++++++
+ redfish-core/lib/update_service.hpp | 5 +++--
+ 3 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/config/meson.build b/config/meson.build
+index 4b50bfb1..b1b8f646 100644
+--- a/config/meson.build
++++ b/config/meson.build
+@@ -55,7 +55,7 @@ string_options = [
+     'redfish-eventlog-location',
+ ]
+ 
+-int_options = ['http-body-limit', 'watchdog-timeout-seconds']
++int_options = ['http-body-limit', 'watchdog-timeout-seconds', 'update-service-task-timeout']
+ 
+ feature_options_string = '\n// Feature options\n'
+ string_options_string = '\n// String options\n'
+diff --git a/meson.options b/meson.options
+index c769c016..b3ec7246 100644
+--- a/meson.options
++++ b/meson.options
+@@ -589,3 +589,12 @@ option(
+                     parameters such as only are not controlled by this option.''',
+ )
+ 
++# BMCWEB_UPDATE_SERVICE_TASK_TIMEOUT
++option(
++    'update-service-task-timeout',
++    type: 'integer',
++    min: 5,
++    max: 300,
++    value: 60,
++    description: 'Update service task timeout in MiB.',
++)
+diff --git a/redfish-core/lib/update_service.hpp b/redfish-core/lib/update_service.hpp
+index aadd041a..26f8e8c9 100644
+--- a/redfish-core/lib/update_service.hpp
++++ b/redfish-core/lib/update_service.hpp
+@@ -237,7 +237,8 @@ inline bool handleCreateTask(const boost::system::error_code& ec2,
+ 
+         // if we're getting status updates it's
+         // still alive, update timer
+-        taskData->extendTimer(std::chrono::minutes(5));
++        taskData->extendTimer(
++            std::chrono::minutes(BMCWEB_UPDATE_SERVICE_TASK_TIMEOUT));
+     }
+ 
+     // as firmware update often results in a
+@@ -256,7 +257,7 @@ inline void createTask(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+         "type='signal',interface='org.freedesktop.DBus.Properties',"
+         "member='PropertiesChanged',path='" +
+             objPath.str + "'");
+-    task->startTimer(std::chrono::minutes(5));
++    task->startTimer(std::chrono::minutes(BMCWEB_UPDATE_SERVICE_TASK_TIMEOUT));
+     task->payload.emplace(std::move(payload));
+     task->populateResp(asyncResp->res);
+ }
+-- 
+2.34.1
+
