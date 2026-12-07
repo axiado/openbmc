@@ -1,4 +1,4 @@
-From 2184a7a90728c77939e4d02b2838142402d27918 Mon Sep 17 00:00:00 2001
+From 6732608b40341e8a73120cb61358034fce833dc3 Mon Sep 17 00:00:00 2001
 From: Kuan-Jui Chiu <kchiu@axiado.com>
 Date: Tue, 21 Jul 2026 21:49:15 -0700
 Subject: [PATCH] Add new MCTPMailboxTarget type into MCTPReactor
@@ -12,10 +12,10 @@ Signed-off-by: Kuan-Jui Chiu <kchiu@axiado.com>
  3 files changed, 183 insertions(+), 5 deletions(-)
 
 diff --git a/src/mctp/MCTPEndpoint.cpp b/src/mctp/MCTPEndpoint.cpp
-index 986e3e0..342a94d 100644
+index ba8a4cf..8dde325 100644
 --- a/src/mctp/MCTPEndpoint.cpp
 +++ b/src/mctp/MCTPEndpoint.cpp
-@@ -41,6 +41,10 @@ static constexpr const char* mctpdControlInterface =
+@@ -47,6 +47,10 @@ static constexpr const char* mctpdControlInterface =
      "au.com.codeconstruct.MCTP.BusOwner1";
  static constexpr const char* mctpdEndpointControlInterface =
      "au.com.codeconstruct.MCTP.Endpoint1";
@@ -26,7 +26,7 @@ index 986e3e0..342a94d 100644
  
  MCTPDDevice::MCTPDDevice(
      const std::shared_ptr<sdbusplus::asio::connection>& connection,
-@@ -95,14 +99,58 @@ void MCTPDDevice::setup(
+@@ -101,14 +105,58 @@ void MCTPDDevice::setup(
  {
      // Use a lambda to separate state validation from business logic,
      // where the business logic for a successful setup() is encoded in
@@ -88,7 +88,7 @@ index 986e3e0..342a94d 100644
              return;
          }
  
-@@ -117,8 +165,9 @@ void MCTPDDevice::setup(
+@@ -123,8 +171,9 @@ void MCTPDDevice::setup(
                  "INVENTORY_PATH", objpath);
          }
      };
@@ -99,7 +99,7 @@ index 986e3e0..342a94d 100644
          mctpdControlPath + std::string("/interfaces/") + interface,
          mctpdControlInterface, "AssignEndpoint", physaddr);
  }
-@@ -399,6 +448,17 @@ std::optional<SensorBaseConfigMap> I3CMCTPDDevice::match(
+@@ -405,6 +454,17 @@ std::optional<SensorBaseConfigMap> I3CMCTPDDevice::match(
      return iface->second;
  }
  
@@ -117,7 +117,7 @@ index 986e3e0..342a94d 100644
  bool I2CMCTPDDevice::match(const std::set<std::string>& interfaces)
  {
      return interfaces.contains(configInterfaceName(configType));
-@@ -409,6 +469,11 @@ bool I3CMCTPDDevice::match(const std::set<std::string>& interfaces)
+@@ -415,6 +475,11 @@ bool I3CMCTPDDevice::match(const std::set<std::string>& interfaces)
      return interfaces.contains(configInterfaceName(configType));
  }
  
@@ -129,7 +129,7 @@ index 986e3e0..342a94d 100644
  std::shared_ptr<I2CMCTPDDevice> I2CMCTPDDevice::from(
      const std::shared_ptr<sdbusplus::asio::connection>& connection,
      const SensorBaseConfigMap& iface)
-@@ -521,6 +586,63 @@ std::shared_ptr<I3CMCTPDDevice> I3CMCTPDDevice::from(
+@@ -527,6 +592,63 @@ std::shared_ptr<I3CMCTPDDevice> I3CMCTPDDevice::from(
      }
  }
  
@@ -193,9 +193,9 @@ index 986e3e0..342a94d 100644
  std::string I2CMCTPDDevice::interfaceFromBus(int bus)
  {
      std::filesystem::path netdir =
-@@ -562,3 +684,29 @@ std::string I3CMCTPDDevice::interfaceFromBus(int bus)
-           "I3C_BUS", bus, "NET_DEVICE", netdir);
-     throw MCTPException("No matching net device found for the specified bus");
+@@ -819,3 +941,29 @@ std::shared_ptr<USBMCTPDDevice> USBMCTPDDevice::from(
+         return {};
+     }
  }
 +
 +std::string MailboxMCTPDDevice::interfaceFromBus(int bus)
@@ -224,12 +224,12 @@ index 986e3e0..342a94d 100644
 +    throw MCTPException("No matching net device found for the specified bus");
 +}
 diff --git a/src/mctp/MCTPEndpoint.hpp b/src/mctp/MCTPEndpoint.hpp
-index deed905..12e1c09 100644
+index ab62bde..8c906d4 100644
 --- a/src/mctp/MCTPEndpoint.hpp
 +++ b/src/mctp/MCTPEndpoint.hpp
-@@ -355,3 +355,26 @@ class I3CMCTPDDevice : public MCTPDDevice
- 
-     static std::string interfaceFromBus(int bus);
+@@ -383,3 +383,26 @@ class USBMCTPDDevice : public MCTPDDevice
+         const std::string& bus, const std::string& port, uint8_t configuration,
+         uint8_t interfaceNum);
  };
 +
 +class MailboxMCTPDDevice : public MCTPDDevice
@@ -255,29 +255,29 @@ index deed905..12e1c09 100644
 +    static std::string interfaceFromBus(int bus);
 +};
 diff --git a/src/mctp/MCTPReactorMain.cpp b/src/mctp/MCTPReactorMain.cpp
-index 9d2d321..77b94d1 100644
+index 9b7f930..797757a 100644
 --- a/src/mctp/MCTPReactorMain.cpp
 +++ b/src/mctp/MCTPReactorMain.cpp
-@@ -93,6 +93,13 @@ static std::shared_ptr<MCTPDevice> deviceFromConfig(
-             info("Creating I3CMCTPDDevice");
-             return I3CMCTPDDevice::from(connection, *iface);
-         }
+@@ -98,6 +98,13 @@ static std::shared_ptr<MCTPDevice> deviceFromConfig(
+         if (iface)
+         {
+             return USBMCTPDDevice::from(connection, *iface);
++	}
 +
 +        iface = MailboxMCTPDDevice::match(config);
 +        if (iface)
 +        {
 +            info("Creating MailboxMCTPDDevice");
 +            return MailboxMCTPDDevice::from(connection, *iface);
-+        }
+         }
      }
      catch (const std::invalid_argument& ex)
-     {
-@@ -247,7 +254,7 @@ int main()
-     boost::asio::post(io, [reactor, systemBus]() {
+@@ -255,7 +262,7 @@ int main()
          auto gsc = std::make_shared<GetSensorConfiguration>(
              systemBus, std::bind_front(manageMCTPEntity, systemBus, reactor));
--        std::vector<std::string_view> types{"MCTPI2CTarget", "MCTPI3CTarget"};
-+        std::vector<std::string_view> types{"MCTPI2CTarget", "MCTPI3CTarget", "MCTPMailboxTarget"};
+         std::vector<std::string_view> types{"MCTPI2CTarget", "MCTPI3CTarget",
+-                                            "MCTPUSBDevice"};
++                                            "MCTPUSBDevice", "MCTPMailboxTarget"};
          gsc->getConfiguration(types);
      });
  

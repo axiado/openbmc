@@ -6,4 +6,4 @@ RDEPENDS:${PN}:append = " ${@bb.utils.contains('PREFERRED_PROVIDER_u-boot-fw-uti
 # Remove GPIO option from factory reset feature to save space
 RDEPENDS:${PN}:remove = "libgpiod-tools"
 # Remove secondary GPT feature to save space
-RDEPENDS:${PN}:remove = "gptfdisk parted"
+RDEPENDS:${PN}:remove = "util-linux parted"

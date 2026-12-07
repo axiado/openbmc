@@ -1,4 +1,4 @@
-From d69a73b3643dd16ead5255f70988f840c01c6372 Mon Sep 17 00:00:00 2001
+From 40937ac843854db4faa57d4d65ef9d3d6063ee0c Mon Sep 17 00:00:00 2001
 From: Kuan-Jui Chiu <kchiu@axiado.com>
 Date: Mon, 30 Nov 2026 18:31:55 -0800
 Subject: [PATCH] Add the timeout setting for update task
@@ -12,11 +12,11 @@ Signed-off-by: Kuan-Jui Chiu <kchiu@axiado.com>
  3 files changed, 13 insertions(+), 3 deletions(-)
 
 diff --git a/config/meson.build b/config/meson.build
-index 4b50bfb1..b1b8f646 100644
+index e27f5f5d..d31b0322 100644
 --- a/config/meson.build
 +++ b/config/meson.build
 @@ -55,7 +55,7 @@ string_options = [
-     'redfish-eventlog-location',
+     'tls-profile',
  ]
  
 -int_options = ['http-body-limit', 'watchdog-timeout-seconds']
@@ -25,10 +25,10 @@ index 4b50bfb1..b1b8f646 100644
  feature_options_string = '\n// Feature options\n'
  string_options_string = '\n// String options\n'
 diff --git a/meson.options b/meson.options
-index c769c016..b3ec7246 100644
+index 942289d6..aa698326 100644
 --- a/meson.options
 +++ b/meson.options
-@@ -589,3 +589,12 @@ option(
+@@ -603,3 +603,12 @@ option(
                      parameters such as only are not controlled by this option.''',
  )
  
@@ -42,10 +42,10 @@ index c769c016..b3ec7246 100644
 +    description: 'Update service task timeout in MiB.',
 +)
 diff --git a/redfish-core/lib/update_service.hpp b/redfish-core/lib/update_service.hpp
-index aadd041a..26f8e8c9 100644
+index 0aeb351d..c96be62d 100644
 --- a/redfish-core/lib/update_service.hpp
 +++ b/redfish-core/lib/update_service.hpp
-@@ -237,7 +237,8 @@ inline bool handleCreateTask(const boost::system::error_code& ec2,
+@@ -238,7 +238,8 @@ inline bool handleCreateTask(const boost::system::error_code& ec2,
  
          // if we're getting status updates it's
          // still alive, update timer
@@ -55,7 +55,7 @@ index aadd041a..26f8e8c9 100644
      }
  
      // as firmware update often results in a
-@@ -256,7 +257,7 @@ inline void createTask(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+@@ -257,7 +258,7 @@ inline void createTask(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
          "type='signal',interface='org.freedesktop.DBus.Properties',"
          "member='PropertiesChanged',path='" +
              objPath.str + "'");

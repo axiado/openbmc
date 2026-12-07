@@ -1,4 +1,4 @@
-From 9fe4924a4fd3607f4809c228f65b9f22890fa31c Mon Sep 17 00:00:00 2001
+From ec2219076cad2fe9f099bd1dc3a56ffab1f1dd45 Mon Sep 17 00:00:00 2001
 From: James Athappilly <jamesatha@meta.com>
 Date: Tue, 21 Apr 2026 23:45:07 -0700
 Subject: [PATCH] Add back maximum transfer size configuration
@@ -13,16 +13,29 @@ Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/89514]
 Change-Id: I67797d070feedff07fec797aa4dcfc192dd60442
 Signed-off-by: James Athappilly <jamesatha@gmail.com>
 ---
- fw-update/update_manager.cpp |  1 -
- meson.build                  |  1 +
- meson.options                | 11 +++++++++++
- 3 files changed, 12 insertions(+), 1 deletion(-)
+ fw-update/item_update_manager.cpp |  1 -
+ fw-update/update_manager.cpp      |  1 -
+ meson.build                       |  1 +
+ meson.options                     | 11 +++++++++++
+ 4 files changed, 12 insertions(+), 2 deletions(-)
 
+diff --git a/fw-update/item_update_manager.cpp b/fw-update/item_update_manager.cpp
+index a961a66..5cc665e 100644
+--- a/fw-update/item_update_manager.cpp
++++ b/fw-update/item_update_manager.cpp
+@@ -85,7 +85,6 @@ bool ItemUpdateManager::processPackage()
+ 
+     const auto& fwDeviceIDRecords = parser->getFwDeviceIDRecords();
+     const auto& compImageInfos = parser->getComponentImageInfos();
+-    static constexpr uint32_t MAXIMUM_TRANSFER_SIZE = 4096;
+ 
+     auto packageSpan = packageMap->getChars();
+     packageDataStream =
 diff --git a/fw-update/update_manager.cpp b/fw-update/update_manager.cpp
-index fe16948..9250962 100644
+index 0166741..a263d36 100644
 --- a/fw-update/update_manager.cpp
 +++ b/fw-update/update_manager.cpp
-@@ -183,7 +183,6 @@ void UpdateManager::processStream(std::istream& package, uintmax_t packageSize)
+@@ -195,7 +195,6 @@ void UpdateManager::processStream(std::istream& package, uintmax_t packageSize)
      const auto& fwDeviceIDRecords = parser->getFwDeviceIDRecords();
      const auto& compImageInfos = parser->getComponentImageInfos();
  
@@ -31,7 +44,7 @@ index fe16948..9250962 100644
      {
          const auto& fwDeviceIDRecord =
 diff --git a/meson.build b/meson.build
-index 59537db..cdd5fca 100644
+index 25c3cc6..6f3a1e1 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -112,6 +112,7 @@ conf_data.set(
@@ -43,7 +56,7 @@ index 59537db..cdd5fca 100644
      conf_data.set('PLDM_TRANSPORT_WITH_MCTP_DEMUX', 1)
  elif get_option('transport-implementation') == 'af-mctp'
 diff --git a/meson.options b/meson.options
-index 6d1685b..d9e8340 100644
+index 1cb9ebb..3080911 100644
 --- a/meson.options
 +++ b/meson.options
 @@ -68,6 +68,17 @@ option(
