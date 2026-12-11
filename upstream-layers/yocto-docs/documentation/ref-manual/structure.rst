@@ -116,7 +116,7 @@ and so forth.)
 
 This directory adds additional recipes and append files used by the
 OpenEmbedded selftests to verify the behavior of the build system. You
-do not have to add this layer to your ``bblayers.conf`` file unless you
+do not have to add this layer to your :ref:`structure-build-conf-bblayers.conf` file unless you
 want to run the selftests.
 
 .. _structure-meta-skeleton:
@@ -243,7 +243,7 @@ Namely, it contains the distro :term:`configuration file` for Poky:
 
 This directory contains the Yocto Project reference hardware Board
 Support Packages (BSPs). For more information on BSPs, see the
-:doc:`/bsp-guide/index`.
+:doc:`/bsp-manual/index`.
 
 .. _structure-build:
 
@@ -267,7 +267,7 @@ The OpenEmbedded build system creates this directory when you enable
 build history via the :ref:`ref-classes-buildhistory` class file. The directory
 organizes build information into image, packages, and SDK
 subdirectories. For information on the build history feature, see the
-":ref:`dev-manual/build-quality:maintaining build output quality`"
+":ref:`dev-manual/build-quality:maintaining build output quality with \`\`buildhistory\`\``"
 section in the Yocto Project Development Tasks Manual.
 
 .. _structure-build-cache:
@@ -310,7 +310,7 @@ file, it is recommended to put them into a distro :term:`configuration file`, or
 to create layer :term:`configuration fragments <Configuration Fragment>` from
 changes made here.
 
-The :term:`OpenEmbedded Build System` can create the ``local.conf`` file from a
+The :term:`OpenEmbedded Build System` can create the :ref:`structure-build-conf-local.conf` file from a
 ``local.conf.sample`` file when you ``source`` the top-level build environment
 setup script :ref:`structure-core-script`.
 
@@ -343,7 +343,7 @@ file, it uses ``sed`` to substitute final
 This configuration file defines
 :ref:`layers <dev-manual/layers:understanding and creating layers>`,
 which are directory trees, traversed (or walked) by BitBake. The
-``bblayers.conf`` file uses the :term:`BBLAYERS`
+:ref:`structure-build-conf-bblayers.conf` file uses the :term:`BBLAYERS`
 variable to list the layers BitBake tries to find.
 
 The OpenEmbedded build system can create it from a ``bblayers.conf.sample`` file
@@ -370,7 +370,7 @@ Once the build process gets the sample file, it uses ``sed`` to substitute final
 .. _structure-build-conf-site.conf:
 
 ``build/conf/site.conf``
-========================
+------------------------
 
 This configuration file contains the site specific configurations for your build
 environment.
@@ -382,7 +382,7 @@ want to access downloaded files (:term:`DL_DIR`).
 This file can be shared for multiple build directories. For example,
 :doc:`bitbake-setup <bitbake:bitbake-user-manual/bitbake-user-manual-environment-setup>`
 makes the :ref:`structure-build-conf-site.conf` file a symbolic link to a common
-``site.conf`` file::
+:ref:`structure-build-conf-auto.conf` file::
 
    ├── poky-master-poky-distro_poky-machine_qemux86-64/
    │   └── build/
@@ -538,6 +538,16 @@ license files with other licensing information. For information on
 licensing, see the
 ":ref:`dev-manual/licenses:maintaining open source license compliance during your product's lifecycle`"
 section in the Yocto Project Development Tasks Manual.
+
+.. _structure-build-tmp-deploy-spdx:
+
+``build/tmp/deploy/spdx/``
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This directory contains JSON files in :term:`SPDX` format which are used to
+create a Software Bill of Materials (:term:`SBOM`), as explained in detail in
+the ":ref:`dev-manual/sbom:creating a software bill of materials`" section of
+the Yocto Project Development Tasks Manual.
 
 .. _structure-build-tmp-deploy-images:
 
@@ -821,9 +831,9 @@ For reference information on classes, see the
 This directory contains the core set of configuration files that start
 from ``bitbake.conf`` and from which all other configuration files are
 included. See the include statements at the end of the ``bitbake.conf``
-file and you will note that even ``local.conf`` is loaded from there.
+file and you will note that even :ref:`structure-build-conf-local.conf` is loaded from there.
 While ``bitbake.conf`` sets up the defaults, you can often override
-these by using the (``local.conf``) file, machine file or the
+these by using the (:ref:`structure-build-conf-local.conf`) file, machine file or the
 distribution configuration file.
 
 .. _structure-meta-conf-machine:
@@ -868,7 +878,10 @@ layer.
 ---------------
 
 This directory contains common license files and several text files used
-by the build system. The text files contain minimal device information
+by the build system, as well as
+:ref:`Wic files <dev-manual/wic:creating partitioned images using wic>`
+that define the layouts of the images produced by the build.
+The text files contain minimal device information
 and lists of files and directories with known permissions.
 
 .. _structure-meta-lib:
@@ -878,7 +891,7 @@ and lists of files and directories with known permissions.
 
 This directory contains OpenEmbedded Python library code used during the
 build process. It is enabled via the ``addpylib`` directive in
-``meta/conf/local.conf``. For more information, see
+``meta/conf/layer.conf``. For more information, see
 :ref:`bitbake-user-manual/bitbake-user-manual-metadata:extending python library code`.
 
 .. _structure-meta-recipes-bsp:

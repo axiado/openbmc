@@ -20,7 +20,10 @@ do_configure[noexec] = "1"
 
 do_compile() {
     cd ${S}
-    cargo build --release
+    # The pinned openssl-sys (0.9.112) only supports OpenSSL 1.1.x/3.x, but the
+    # system openssl-native is 4.x. Build the vendored OpenSSL 3.x
+    unset OPENSSL_NO_VENDOR
+    cargo build --release --features openssl/vendored
 }
 
 do_install() {

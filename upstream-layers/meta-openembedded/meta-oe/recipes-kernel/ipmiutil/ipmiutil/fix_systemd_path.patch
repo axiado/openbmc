@@ -1,11 +1,20 @@
-allow systemd path to be defined by configure option.
+From 4e40e47ff5e128a0763e648180fe8ad01027f7c4 Mon Sep 17 00:00:00 2001
+From: Armin Kuster <akuster@mvista.com>
+Date: Sun, 16 Aug 2015 15:02:20 -0700
+Subject: [PATCH] allow systemd path to be defined by configure option.
 
 The configure probes the host for systemd path information.
 
 Upstream-Status: Inappropriate [Embedded]
 
 Signed-off-by: Armin Kuster <akuster@mvista.com>
+---
+ configure.ac        | 60 +++++++++++++++++++++++++++------------------
+ scripts/Makefile.am | 14 +++++++----
+ 2 files changed, 45 insertions(+), 29 deletions(-)
 
+diff --git a/configure.ac b/configure.ac
+index aaab77e..b540fdd 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -151,7 +151,6 @@ CROSS_LFLAGS=""
@@ -90,6 +99,8 @@ Signed-off-by: Armin Kuster <akuster@mvista.com>
  AC_SUBST(SHR_LINK)
  AC_SUBST(pkgconfigdir)
  
+diff --git a/scripts/Makefile.am b/scripts/Makefile.am
+index 9a89e3b..fbc074a 100755
 --- a/scripts/Makefile.am
 +++ b/scripts/Makefile.am
 @@ -17,7 +17,8 @@ cronto = ${DESTDIR}${etcdir}/cron.daily
@@ -117,6 +128,6 @@ Signed-off-by: Armin Kuster <akuster@mvista.com>
 +		${INSTALL_DATA_SH} ipmiutil_evt.service ${sysdto}; \
 +		${INSTALL_DATA_SH} ipmi_port.service    ${sysdto}; \
 +	fi
- 	${INSTALL_SCRIPT_SH} ipmiutil.env.template  ${datato}
- 	${INSTALL_SCRIPT_SH} ipmiutil.env.template  ${datato}/ipmiutil.env
+ 	${INSTALL_SCRIPT_SH} ipmiutil.env.template    ${datato}
  	${INSTALL_SCRIPT_SH} ipmiutil.pre     ${datato}
+ 	${INSTALL_SCRIPT_SH} ipmiutil.setup   ${datato}

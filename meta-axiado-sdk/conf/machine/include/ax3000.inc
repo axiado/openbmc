@@ -2,9 +2,9 @@ SOC_FAMILY = "axiado-ax3000"
 include conf/machine/include/soc-family.inc
 include conf/machine/include/arm/arch-arm64.inc
 
-UBOOT_ENTRYPOINT ?= "0x3E000000"
-UBOOT_LOADADDRESS ?= "0x3E000000"
-UBOOT_DTB_LOADADDRESS ?= "0x40000000"
+UBOOT_ENTRYPOINT ?= "0x48200000"
+UBOOT_LOADADDRESS ?= "0x48200000"
+UBOOT_DTB_LOADADDRESS ?= "0x4c200000"
 
 PREFERRED_PROVIDER_virtual/kernel ?= "linux-axiado"
 PREFERRED_VERSION_linux-axiado ?= "6.6.106+git"

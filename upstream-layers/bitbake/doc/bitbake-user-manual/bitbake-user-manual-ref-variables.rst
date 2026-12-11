@@ -135,6 +135,16 @@ overview of their function and contents.
       Specifies the path to a log file into which BitBake's user interface
       writes output during the build.
 
+      This variable's value remains persistent during the entire execution of
+      the BitBake server. Changes to this variable will only take effect
+      after a server restart, which can be accomplished with the ``bitbake
+      --kill-server`` command.
+
+      .. note::
+
+         For more details on how to make the BitBake server persistent, see the
+         ``BB_SERVER_TIMEOUT`` variable.
+
    :term:`BB_CURRENTTASK`
       Contains the name of the currently running task. The name does not
       include the ``do_`` prefix.
@@ -284,7 +294,7 @@ overview of their function and contents.
 
    :term:`BB_ENV_PASSTHROUGH`
       Specifies the internal list of variables to allow through from
-      the external environment into BitBake's datastore. If the value of
+      the external environment into BitBake's :term:`datastore`. If the value of
       this variable is not specified (which is the default), the following
       list is used: :term:`BBPATH`, :term:`BB_PRESERVE_ENV`, and
       :term:`BB_ENV_PASSTHROUGH_ADDITIONS`.
@@ -296,7 +306,7 @@ overview of their function and contents.
 
    :term:`BB_ENV_PASSTHROUGH_ADDITIONS`
       Specifies an additional set of variables to allow through from the
-      external environment into BitBake's datastore. This list of variables
+      external environment into BitBake's :term:`datastore`. This list of variables
       are on top of the internal list set in
       :term:`BB_ENV_PASSTHROUGH`.
 
@@ -448,7 +458,7 @@ overview of their function and contents.
       which is used to determine if the cache can be reused.
 
       One of the ways BitBake determines whether to re-parse the main
-      metadata is through checksums of the variables in the datastore of
+      metadata is through checksums of the variables in the :term:`datastore` of
       the base configuration data. There are variables that you typically
       want to exclude when checking whether or not to re-parse and thus
       rebuild the cache. As an example, you would usually exclude ``TIME``
@@ -584,16 +594,16 @@ overview of their function and contents.
       Contains a copy of the original external environment in which BitBake
       was run. The copy is taken before any variable values configured to
       pass through from the external environment are filtered into BitBake's
-      datastore.
+      :term:`datastore`.
 
       .. note::
 
-         The contents of this variable is a datastore object that can be
-         queried using the normal datastore operations.
+         The contents of this variable is a :term:`datastore` object that can be
+         queried using the normal :term:`datastore` operations.
 
    :term:`BB_PRESERVE_ENV`
       Disables environment filtering and instead allows all variables through
-      from the external environment into BitBake's datastore.
+      from the external environment into BitBake's :term:`datastore`.
 
       .. note::
 
@@ -770,8 +780,8 @@ overview of their function and contents.
 
    :term:`BB_SIGNATURE_EXCLUDE_FLAGS`
       Lists variable flags (varflags) that can be safely excluded from
-      checksum and dependency data for keys in the datastore. When
-      generating checksum or dependency data for keys in the datastore, the
+      checksum and dependency data for keys in the :term:`datastore`. When
+      generating checksum or dependency data for keys in the :term:`datastore`, the
       flags set against that key are normally included in the checksum.
 
       For more information on varflags, see the
@@ -1416,6 +1426,58 @@ overview of their function and contents.
       upstream source, and then locations specified by :term:`MIRRORS` in that
       order.
 
+      This variable has a specific syntax. Each line must contain a regular
+      expression matching the original source URL and a replacement URL for it.
+      For example::
+
+         MIRRORS:prepend = " \
+             git://git.openembedded.org/.* git:///mirrors/openembedded/BASENAME \
+         "
+
+      In the above example:
+
+      -  The leftmost part means that any Git repository (``git://`` fetcher)
+         whose URL starts with ``git.openembedded.org/`` will be matched.
+
+      -  The rightmost part is the replacement URL for the original repository,
+         which is hosted locally in the ``/mirrors/openembedded`` directory. It
+         also uses the ``BASENAME`` keyword which is detailed below.
+
+      The rightmost part of each line can contain keywords which are
+      automatically replaced by BitBake. These keywords can contain either a
+      sub-part of the original URL or meta-information about it.
+
+      For what follows, let's take the following URL as an example for the
+      original source (matched by the leftmost part of the line):
+      ``git://git.openembedded.org/project/repo.git``.
+
+      A replacement for this URL can be created using the following keywords:
+
+      -  ``TYPE``: the URL scheme or fetcher type. For the example above: ``git``.
+      -  ``HOST``: the URL host. For the example above: ``git.openembedded.org``.
+      -  ``PATH``: the URL path. For the example above: ``/project/repo.git``.
+      -  ``BASENAME``: the URL basename. For the example above: ``repo.git``.
+      -  ``MIRRORNAME``: a translation of the host and path with common
+         characters substituted to dots (``.``). For the example above:
+         ``git.openembedded.org.project.repo.git``.
+
+      The rightmost part of the line can also be a bare URL that uses no special
+      keywords (usually ``https://`` or ``file://``). For example::
+
+         MIRRORS:prepend = " \
+             git://git.openembedded.org/.* file:///mirrors/openembedded/ \
+         "
+
+      In the above example, the fetcher will try to find a mirror tarball in the
+      ``/mirrors/openembedded`` directory. The name of this tarball should follow
+      the name of the tarball created by BitBake (for Git repositories,
+      the :term:`BB_GENERATE_MIRROR_TARBALLS` variable must be set to "1" to
+      generate them).
+
+      If we take ``git://git.openembedded.org/project/repo.git`` as an example,
+      the tarball would have to be named
+      ``git2_git.openembedded.org.project.repo.git.tar.gz``.
+
    :term:`OVERRIDES`
       A colon-separated list that BitBake uses to control what variables are
       overridden after BitBake parses recipes and configuration files.
@@ -1496,6 +1558,20 @@ overview of their function and contents.
          PREFERRED_PROVIDER_xxx = "yyy"
          PREFERRED_PROVIDER_aaa = "bbb"
 
+   :term:`PREFERRED_RPROVIDER`
+      Determines which *recipe* should be given preference when
+      multiple packages declare runtime-providing (:term:`RPROVIDES`)
+      the same item. Some examples::
+
+         PREFERRED_RPROVIDER_initd-functions ?= "initscripts"
+         PREFERRED_RPROVIDER_virtual-libegl-icd ?= "mesa"
+
+      The former will select as the package built by the `initscripts`
+      recipe declaring to be runtime-provider for `initd-functions`,
+      which is in this case `initscripts-functions`::
+
+          .../initscripts_1.0.bb:RPROVIDES:${PN}-functions = "initd-functions"
+
    :term:`PREFERRED_VERSION`
       If there are multiple versions of a recipe available, this variable
       determines which version should be given preference. You must always
@@ -1543,6 +1619,10 @@ overview of their function and contents.
       HTTPS requests and direct them to the ``http://`` sources mirror. You can
       use ``file://`` URLs to point to local directories or network shares as
       well.
+
+      The syntax of the :term:`PREMIRRORS` variable is the same as
+      :term:`MIRRORS`. See the definition of the :term:`MIRRORS` for more
+      details.
 
    :term:`PROVIDES`
       A list of aliases by which a particular recipe can be known. By

@@ -4,8 +4,8 @@ SRCREV_tfa = "57489efabfc977f120b4e3e26cbd4f5d7a00d323"
 SRCBRANCH = "release/release-u-0.2.0"
 SRC_URI_TRUSTED_FIRMWARE_A = "git://bitbucket.org/ax-engg/trusted-firmware-a.git;protocol=https"
 
-# Remove patch for upstream repo lts-v2.14.1 because our repo based on v2.13-rc0
-SRC_URI:remove = "file://0001-feat-build-add-HOSTLDFLAGS-to-pass-flags-to-host-lin.patch"
+# Remove patch for upstream repo lts-v2.15.0 because our repo based on v2.13-rc0
+# SRC_URI:remove = "file://0001-feat-build-add-HOSTLDFLAGS-to-pass-flags-to-host-lin.patch"
 
 DEPENDS += "ax-bsp-headers"
 

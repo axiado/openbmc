@@ -4,6 +4,7 @@ LICENSE = "CLOSED"
 PV = "1.0+dev"
 
 require irot.inc
+inherit deploy
 
 OECMAKE_SOURCEPATH = "${S}/boot"
 

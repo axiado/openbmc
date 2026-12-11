@@ -28,6 +28,9 @@ do_compile() {
     # cargo uses ~/.cargo, and prepend it to PATH so it wins over the sysroot cargo.
     # Use $HOME/$PATH (no braces) so BitBake leaves them as shell variable refs.
     unset CARGO_HOME
+    # The pinned openssl-sys (0.9.112) only supports OpenSSL 1.1.x/3.x, but the
+    # system openssl-native is 4.x. Build the vendored OpenSSL 3.x
+    unset OPENSSL_NO_VENDOR
     export PATH="$HOME/.cargo/bin:$PATH"
     # Rust 1.85: the codebase uses --check-cfg which was stabilised in 1.80.
     export RUSTUP_TOOLCHAIN="1.85"

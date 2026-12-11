@@ -17,7 +17,7 @@ DEPENDS += "phosphor-logging"
 DEPENDS += "systemd"
 
 SRC_URI = "git://github.com/openbmc/phosphor-watchdog;branch=master;protocol=https"
-SRCREV = "9a7a89fe6b74822d0601e98232e82a2583d4f4a7"
+SRCREV = "f9a49e32a64ab65077a8cbf95775594ee15f2e61"
 
 EXTRA_OEMESON = " \
         -Dtests=disabled \

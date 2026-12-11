@@ -23,9 +23,12 @@ PTESTS_FAST_META_OE = "\
     function2 \
     fwupd \
     gcab \
+    googletest \
+    hunspell \
     imagemagick \
     jemalloc \
     jq \
+    lcms \
     leveldb \
     libcereal \
     libdbi-perl \
@@ -33,12 +36,12 @@ PTESTS_FAST_META_OE = "\
     libjcat \
     libio-pty-perl \
     libmanette \
+    libpcre \
     libplist \
     librelp \
     libssh \
     libteam \
     libtinyxml2 \
-    libtoml11 \
     libxml++-5.0 \
     libyang \
     lmdb \
@@ -50,6 +53,7 @@ PTESTS_FAST_META_OE = "\
     nlohmann-json \
     nodejs \
     onig \
+    openjpeg \
     oprofile \
     pegtl \
     pv \

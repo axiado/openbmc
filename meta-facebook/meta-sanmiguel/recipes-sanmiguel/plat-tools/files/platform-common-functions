@@ -24,6 +24,21 @@ plat_get_gpio() {
         "B1_M0_CPU_BOOT_COMPLETE_3V3-I")
             get_ioexp_gpio 7 0x21 14
             ;;
+        "FM_MAIN_PWREN_RMC_ISO_EN_N")
+            get_ioexp_gpio 14 0x20 12
+            ;;
+        "B0_vLeakDetect1Status0-I")
+            get_ioexp_gpio 70 0x52 7
+            ;;
+        "B0_vLeakDetect1Status1-I")
+            get_ioexp_gpio 70 0x52 8
+            ;;
+        "B1_vLeakDetect1Status0-I")
+            get_ioexp_gpio 71 0x52 7
+            ;;
+        "B1_vLeakDetect1Status1-I")
+            get_ioexp_gpio 71 0x52 8
+            ;;
         *)
             get_gpio "$net_name"
             ;;
@@ -109,4 +124,28 @@ wait_gpios_value()
     done
     echo "------------------------------------------------"
     return 1
+}
+
+# The Bay C slot (SMA bridge EID 70) holds either a Clover CX9 or a
+# BlueField-4. Identify it from the EM inventory created by its FRU probe.
+plat_get_ns_nic_type()
+{
+    local board="/xyz/openbmc_project/inventory/system/board"
+
+    if mapper get-service "${board}/NVIDIA_VR_NVL72_Clover" >/dev/null 2>&1; then
+        echo "clover"
+    elif mapper get-service "${board}/NVIDIA_VR_NVL72_BlueField4" >/dev/null 2>&1; then
+        echo "bf4"
+    else
+        return 1
+    fi
+}
+
+plat_get_ns_nic_eid()
+{
+    case "$(plat_get_ns_nic_type)" in
+        clover) echo 72 ;;
+        bf4)    echo 71 ;;
+        *)      return 1 ;;
+    esac
 }

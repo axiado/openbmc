@@ -1,7 +1,7 @@
 require recipes-bsp/images/bmc-pb.inc
 
 # BU2A-567
-SRCREV = "c4ea7ed035de31227b61b6e083cc12c43fbab7b8"
+SRCREV = "d13924581bf27f2f948f52154103cc6db710de90"
 SRCBRANCH = "master"
 SRC_URI = "git://git@github.com/axiado/bmc_pb;protocol=ssh;branch=${SRCBRANCH}"
 

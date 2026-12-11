@@ -5,7 +5,7 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=9e69ba356fa59848ffd865152a3ccc13"
 
 SRC_URI = "git://github.com/openbmc/fb-ipmi-oem;branch=master;protocol=https"
-SRCREV = "512d4e128b799576576264118ef797ac49353549"
+SRCREV = "9b4ba6463d641d10842656b285585f257f3541dd"
 
 PV = "0.1+git${SRCPV}"
 
@@ -37,5 +37,5 @@ FILES:${PN}:append = " ${libdir}/net-ipmid/lib*${SOLIBS}"
 FILES:${PN}-dev:append = " ${libdir}/ipmid-providers/lib*${SOLIBSDEV}"
 
 do_install:append(){
-   install -d ${D}/var/lib/${PN}
+   install -d ${D}/var/lib/${BPN}
 }

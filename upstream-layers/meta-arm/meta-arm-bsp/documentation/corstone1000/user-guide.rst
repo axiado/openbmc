@@ -51,7 +51,7 @@ The Corstone-1000 software stack can be run on:
 Yocto Stable Branch
 -------------------
 
-Corstone-1000 software stack is built on top of Yocto Project's `Whinlatter release <meta-arm-repository-release-branch_>`__.
+Corstone-1000 software stack is built on top of Yocto Project's `Wrynose release <meta-arm-repository-release-branch_>`__.
 
 Software Components
 -------------------
@@ -92,7 +92,7 @@ Host Processor Components
 +----------+-------------------------------------------------------------------------------------------------------+
 | bbappend | ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-bsp/trusted-firmware-a/trusted-firmware-a_%.bbappend``   |
 +----------+-------------------------------------------------------------------------------------------------------+
-| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm/recipes-bsp/trusted-firmware-a/trusted-firmware-a_2.14.0.bb``        |
+| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm/recipes-bsp/trusted-firmware-a/trusted-firmware-a_2.15.0.bb``        |
 +----------+-------------------------------------------------------------------------------------------------------+
 
 `Trusted Services <https://trusted-services.readthedocs.io/en/latest/index.html>`__
@@ -131,11 +131,11 @@ Host Processor Components
 `OP-TEE <https://git.trustedfirmware.org/OP-TEE/optee_os.git>`__
 ================================================================
 
-+----------+------------------------------------------------------------------------------------------+
-| bbappend | ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-security/optee/optee-os_4.%.bbappend``      |
-+----------+------------------------------------------------------------------------------------------+
-| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm/recipes-security/optee/optee-os_4.9.0.bb``              |
-+----------+------------------------------------------------------------------------------------------+
++----------+-------------------------------------------------------------------------------------------+
+| bbappend | ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-security/optee/optee-os_%.bbappend``         |
++----------+-------------------------------------------------------------------------------------------+
+| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm/recipes-security/optee/optee-os_4.10.0.bb``              |
++----------+-------------------------------------------------------------------------------------------+
 
 `U-Boot <https://github.com/u-boot/u-boot.git>`__
 =================================================
@@ -145,7 +145,7 @@ Host Processor Components
 +----------+----------------------------------------------------------------------------------+
 | bbappend | ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-bsp/u-boot/u-boot_%.bbappend``      |
 +----------+----------------------------------------------------------------------------------+
-| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-bsp/u-boot/u-boot_2025.04.bb``      |
+| Recipe   | ``${WORKSPACE}/core/meta/recipes-bsp/u-boot/u-boot_2026.07.bb``                  |
 +----------+----------------------------------------------------------------------------------+
 
 Linux
@@ -173,7 +173,7 @@ Secure Enclave Components
 +----------+-------------------------------------------------------------------------------------------------------+
 | bbappend | ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-bsp/trusted-firmware-m/trusted-firmware-m_%.bbappend``   |
 +----------+-------------------------------------------------------------------------------------------------------+
-| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm/recipes-bsp/trusted-firmware-m/trusted-firmware-m_2.2.1.bb``         |
+| Recipe   | ``${WORKSPACE}/meta-arm/meta-arm/recipes-bsp/trusted-firmware-m/trusted-firmware-m_2.3.0.bb``         |
 +----------+-------------------------------------------------------------------------------------------------------+
 
 ************************************
@@ -233,7 +233,7 @@ Build
     .. code-block:: console
 
         cd ${WORKSPACE}
-        git clone https://git.yoctoproject.org/git/meta-arm -b CORSTONE1000-2025.12
+        git clone https://git.yoctoproject.org/git/meta-arm -b CORSTONE1000-2026.05
 
 #. Build a Corstone-1000 image:
 
@@ -253,8 +253,6 @@ Build
 
     .. warning::
 
-        **The External System Processor is not available on the Corstone-1000 with Cortex-A320 FVP.**
-
         Access to the External System Processor is disabled by default on **Corstone-1000 with Cortex-A35**.
 
         To build the Corstone-1000 image with External System Processor enabled, run:
@@ -262,18 +260,6 @@ Build
         .. code-block:: console
 
             kas build meta-arm/kas/corstone1000-${TARGET}.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-extsys.yml
-
-    .. warning::
-
-        **The Ethos-U85 Neural Processing Unit (NPU) is only available on
-        the Corstone-1000 with Cortex-A320 FVP.**
-
-        To build the Corstone-1000 image with the Ethos-U85 NPU enabled, run:
-
-        .. code-block:: console
-
-            kas build meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-a320.yml
-
 
 A clean build takes a significant amount of time given that all of the development machine utilities are also
 built along with the target images. Those development machine utilities include executables (Python,
@@ -289,6 +275,34 @@ The output binaries run in the Corstone-1000 platform are the following:
  - The Secure Enclave ROM firmware: ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/trusted-firmware-m/bl1.bin``
  - The External System Processor firmware: ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/es_flashfw.bin``
  - The internal firmware flash image: ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000-flash-firmware-image-corstone1000-${TARGET}.wic``
+
+Build with SSH
+--------------
+
+The ``meta-arm/kas/corstone1000-${TARGET}.yml`` build produces an image for
+booting from flash.
+
+.. important::
+
+    The SSH-enabled mass storage image is supported only for the FVP target.
+    It is not supported for the MPS3 target, because it relies on pre-generated
+    SSH host keys intended for virtual platforms.
+
+To build a bootable mass storage OS image with Dropbear SSH enabled for FVP,
+run:
+
+.. code-block:: console
+
+    kas build meta-arm/ci/corstone1000-fvp.yml:meta-arm/kas/corstone1000-ssh.yml
+
+The mass storage OS image can be found at
+``${WORKSPACE}/build/tmp/deploy/images/corstone1000-fvp/core-image-minimal-corstone1000-fvp.wic``
+
+.. note::
+
+    The generated ``core-image-minimal-corstone1000-fvp.fvpconf`` configures
+    the mass storage OS image using ``board.msd_mmc.p_mmc_file``.
+
 
 .. _flashing-firmware-images:
 
@@ -381,8 +395,8 @@ Flash
 
 
 #. Copy ``bl1.bin`` from ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-mps3/trusted-firmware-m/`` to the ``SOFTWARE`` directory of the FPGA bundle.
-#. Copy ``es_flashfw.bin`` from ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-mps3`` to the ``SOFTWARE`` directory of the FPGA bundle
-   and rename the binary to ``es0.bin``.
+#. Remove ``ES0.bin`` from the ``SOFTWARE`` directory of the FPGA bundle. Copy ``es_flashfw.bin`` from
+   ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-mps3`` to the ``SOFTWARE`` directory of the FPGA bundle and rename the binary to ``es0.bin``.
 #. Copy ``corstone1000-flash-firmware-image-corstone1000-mps3.wic`` from ``${WORKSPACE}/build/tmp/deploy/images/corstone1000-mps3`` to the ``SOFTWARE``
    directory of the FPGA bundle and rename the wic image to ``cs1000.bin``.
 
@@ -471,14 +485,9 @@ Corstone-1000 FVP software image.
 A Yocto recipe is provided to download the latest supported FVP version.
 
 The recipe is located at ``${WORKSPACE}/meta-arm/meta-arm/recipes-devtools/fvp/fvp-corstone1000.bb``.
-This recipe supports selecting different Corstone‑1000 FVP models via MACHINE_FEATURES:
 
-- ``cortexa320``      use the Cortex-A320 Host Processor with Ethos U85 enabled FVP build
-- (default)           use the Cortex-A35 Host Processor with Cortex-M3 External System FVP build
-
-The latest FVP version is ``11.23.25`` for Corstone-1000 with Cortex-A35 and ``11.30.27`` for
-Corstone-1000 with Cortex-A320, and each model is automatically downloaded and installed when using
-the ``runfvp`` command as detailed below.
+The latest FVP version is ``11.23.25`` and is automatically
+downloaded and installed when using the ``runfvp`` command as detailed below.
 
 .. note::
 
@@ -535,8 +544,8 @@ Tests
 Reports
 -------
 
-Reports for the tests conducted on the `Corstone-1000 software (CORSTONE1000-2025.12) <https://git.yoctoproject.org/meta-arm/tag/?h=CORSTONE1000-2025.12>`__
-release are available for reference `here <https://gitlab.arm.com/arm-reference-solutions/arm-reference-solutions-test-report/-/tree/CORSTONE1000-2025.12/embedded-a/corstone1000/CORSTONE1000-2025.12?ref_type=tags>`__.
+Reports for the tests conducted on the `Corstone-1000 software (CORSTONE1000-2026.05) <https://git.yoctoproject.org/meta-arm/tag/?h=CORSTONE1000-2026.05>`__
+release are available for reference `here <https://gitlab.arm.com/arm-reference-solutions/arm-reference-solutions-test-report/-/tree/CORSTONE1000-2026.05/embedded-a/corstone1000/CORSTONE1000-2026.05?ref_type=tags>`__.
 
 
 .. _clean-secure-flash:
@@ -555,7 +564,7 @@ Clean Secure Flash
     .. code-block:: console
 
         cd ${WORKSPACE}
-        git clone https://git.gitlab.arm.com/arm-reference-solutions/iot-platform-assets.git -b CORSTONE1000-2025.12
+        git clone https://git.gitlab.arm.com/arm-reference-solutions/iot-platform-assets.git -b CORSTONE1000-2026.05
 
 #. Copy the secure flash cleaning Git patch file to your copy of `meta-arm`.
 
@@ -793,7 +802,12 @@ MPS3
         cd ${WORKSPACE}/arm-systemready/IR/prebuilt_images/v23.09_2.1.0
         sudo dd if=ir-acs-live-image-generic-arm64.wic of=/dev/sdc iflag=direct oflag=direct bs=1M status=progress; sync
 
-#. Plug the USB drive to the MPS3. At this point you should have both the USB drive with the ESP and the USB drive with the ACS image plugged to the MPS3.
+#. Unplug the ESP USB drive from the MPS3, if connected.
+
+#. Plug only the ACS image USB drive to the MPS3.
+
+   The ESP USB drive must remain unplugged while the ACS image is booting,
+   otherwise GRUB might fail to find the bootable partition on the ACS image USB drive.
 
 #. Reboot the MPS3.
 
@@ -801,12 +815,10 @@ The MPS3 will reset multiple times during the test, and it might take approximat
 
 .. important::
 
-    Unplug the ESP USB drive from the MPS3 if it is preventing GRUB
-    from finding the bootable partition. Leave only the ACS image USB drive
-    plugged in to run the ACS tests.
-
-    The ESP USB drive can be plugged in again after
-    selecting the `Linux Boot` option in the GRUB menu at the end of the ACS tests.
+    Keep the ESP USB drive unplugged until the GRUB menu is displayed during
+    the Linux boot timeout workaround described below. Plug the ESP USB drive
+    back in just before selecting the `Linux Boot` option, so it is available
+    for the remaining ACS tests.
 
 .. warning::
 
@@ -817,6 +829,7 @@ The MPS3 will reset multiple times during the test, and it might take approximat
     #. Press Enter at the Linux prompt.
     #. Open the file `/etc/systemd/system.conf` and set `DefaultDeviceTimeoutSec=infinity`.
     #. Reboot the platform using the `reboot` command.
+    #. When the GRUB menu appears, plug the ESP USB drive back into the MPS3.
     #. Select the `Linux Boot` option from the GRUB menu.
     #. Allow Linux to boot and run the remaining ACS tests until completion.
 
@@ -861,7 +874,7 @@ If GRUB is not interrupted, the tests are executed automatically in the followin
  - UEFI BSA
  - FWTS
 
-The results can be fetched from the `acs_results` folder in the ``BOOT`` partition of the USB drive (for MPS3) or SD Card (for FVP).
+The results can be fetched from the `acs_results` folder in the ``BOOT`` partition of the ACS image USB drive (for MPS3) or SD Card (for FVP).
 
 .. note::
 
@@ -929,15 +942,11 @@ The following payloads can be individually updated:
 Generate Capsules
 *****************
 
-`EDK II's <edk2-repository_>`__ ``GenerateCapsule`` tool is used to generate capsules and is built automatically
-for the host machine during the firmware image building process.
-The tool can be found at ``${WORKSPACE}/build/tmp/sysroots-components/aarch64/edk2-basetools-native/usr/bin/edk2-BaseTools/BinWrappers/PosixLike/GenerateCapsule``.
+Capsules are generated by running the ``image_uefi_capsule`` task for
+``corstone1000-flash-firmware-image``. The task uses EDK II's ``GenerateCapsule``
+tool and creates the capsule metadata JSON automatically from the recipe settings.
 
-A JSON file containing metadata about the capsule payloads needs to be created using the script
-found at ``${WORKSPACE}/meta-arm/meta-arm/scripts/generate_capsule_json_multiple.py``.
-This JSON file is required by EDK II's ``GenerateCapsule`` tool to generate the capsule.
-
-The capsule's default metadata passed can be found in the ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-bsp/images/corstone1000-flash-firmware-image.bb``
+The capsule's default metadata can be found in the ``${WORKSPACE}/meta-arm/meta-arm-bsp/recipes-bsp/images/corstone1000-flash-firmware-image.bb``
 and ``${WORKSPACE}/meta-arm/kas/corstone1000-image-configuration.yml`` files.
 
 Valid Full Capsule
@@ -956,118 +965,40 @@ To generate a capsule that updates only a single component, explicitly set the f
 
 The **partial capsule** is also valid, but sets the firmware version to **7** **only** for the **BL2** component, indicating that no other components should be updated.
 
-Use the following commands to generate the `capsule_config.json` file, which is required by the EDK2 tool for capsule creation:
-
-.. code-block:: console
-
-    cd ${WORKSPACE}
-
-    python3 meta-arm/meta-arm/scripts/generate_capsule_json_multiple.py \
-    --selected_components DUMMY_START  BL2  DUMMY_END \
-    --components DUMMY_START  BL2  TFM_S  FIP  INITRAMFS  DUMMY_END \
-    --fw_versions 0 7 0 0 0 0 \
-    --guids \
-    6f784cbf-7938-5c23-8d6e-24d2f1410fa9  \
-    ${BL2_GUID} ${TFM_S_GUID}  ${FIP_GUID}  ${INITRAMFS_GUID} \
-    b57e432b-a250-5c73-93e3-90205e64baba \
-    --hardware_instances 1  1  1  1  1  1 \
-    --lowest_supported_versions 5 5 5 5 5 5 \
-    --monotonic_counts 1  1  1  1  1  1 \
-    --payloads \
-    build/tmp/work/corstone1000_${TARGET}-poky-linux-musl/corstone1000-flash-firmware-image/1.0/sources/corstone1000-flash-firmware-image-1.0/dummy.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/trusted-firmware-m/bl2_signed.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/trusted-firmware-m/tfm_s_signed.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/signed_fip.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/Image.gz-initramfs-corstone1000-${TARGET}.bin \
-    build/tmp/work/corstone1000_${TARGET}-poky-linux-musl/corstone1000-flash-firmware-image/1.0/sources/corstone1000-flash-firmware-image-1.0/dummy.bin \
-    --update_image_indexes 5  1  2  3  4  6 \
-    --private_keys \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    --certificates \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    --output capsule_config.json
-
 Run the command below to generate the partial capsule:
 
 .. code-block:: console
 
-    ./build/tmp/sysroots-components/aarch64/edk2-basetools-native/usr/bin/edk2-BaseTools/BinWrappers/PosixLike/GenerateCapsule \
-    -e \
-    -j capsule_config.json \
-    --capflag PersistAcrossReset \
-    -o corstone1000-${TARGET}-partial-v7.uefi.capsule
+    cd ${WORKSPACE}
+    kas shell meta-arm/kas/corstone1000-${TARGET}.yml:meta-arm/ci/debug.yml -c '
+        echo "CAPSULE_VERSION = \"7\"" >> conf/local.conf
+        echo "CAPSULE_LOWEST_SUPPORTED_VERSION = \"7\"" >> conf/local.conf
+        echo "CAPSULE_SELECTED_COMPONENTS = \"BL2\"" >> conf/local.conf
+        bitbake corstone1000-flash-firmware-image -c image_uefi_capsule
+    '
 
-The partial capsule will be located in the ``${WORKSPACE}`` directory.
+The partial capsule will be located at
+``${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000-${TARGET}-v7.uefi.capsule``.
 
-Invalid Capsule
-===============
+Rollback Capsule
+================
 
 Generate a capsule with firmware version metadata for all payloads set lower than that of a valid capsule.
 The valid capsule has a default firmware version of 6 for all payloads, while the simulated invalid capsule has the firmware version set to 5 for all payloads.
 
-Use the following commands to generate the `capsule_config.json` file, which is required by the EDK2 tool for capsule creation:
+Run the command below to generate the rollback capsule:
 
 .. code-block:: console
 
     cd ${WORKSPACE}
+    kas shell meta-arm/kas/corstone1000-${TARGET}.yml:meta-arm/ci/debug.yml -c '
+        echo "CAPSULE_VERSION = \"5\"" >> conf/local.conf
+        echo "CAPSULE_LOWEST_SUPPORTED_VERSION = \"5\"" >> conf/local.conf
+        bitbake corstone1000-flash-firmware-image -c image_uefi_capsule
+    '
 
-    python3 meta-arm/meta-arm/scripts/generate_capsule_json_multiple.py \
-    --selected_components DUMMY_START  BL2  TFM_S  FIP  INITRAMFS  DUMMY_END \
-    --components DUMMY_START  BL2  TFM_S  FIP  INITRAMFS  DUMMY_END \
-    --fw_versions 5 5 5 5 5 5 \
-    --guids \
-    6f784cbf-7938-5c23-8d6e-24d2f1410fa9  \
-    ${BL2_GUID} ${TFM_S_GUID}  ${FIP_GUID}  ${INITRAMFS_GUID} \
-    b57e432b-a250-5c73-93e3-90205e64baba \
-    --hardware_instances 1  1  1  1  1  1 \
-    --lowest_supported_versions 5 5 5 5 5 5 \
-    --monotonic_counts 1  1  1  1  1  1 \
-    --payloads \
-    build/tmp/work/corstone1000_${TARGET}-poky-linux-musl/corstone1000-flash-firmware-image/1.0/sources/corstone1000-flash-firmware-image-1.0/dummy.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/trusted-firmware-m/bl2_signed.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/trusted-firmware-m/tfm_s_signed.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/signed_fip.bin \
-    build/tmp/deploy/images/corstone1000-${TARGET}/Image.gz-initramfs-corstone1000-${TARGET}.bin \
-    build/tmp/work/corstone1000_${TARGET}-poky-linux-musl/corstone1000-flash-firmware-image/1.0/sources/corstone1000-flash-firmware-image-1.0/dummy.bin \
-    --update_image_indexes 5  1  2  3  4  6 \
-    --private_keys \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_key.key \
-    --certificates \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000_capsule_cert.crt \
-    --output capsule_config.json
-
-
-Run the command below to generate the invalid capsule:
-
-.. code-block:: console
-
-    ./build/tmp/sysroots-components/aarch64/edk2-basetools-native/usr/bin/edk2-BaseTools/BinWrappers/PosixLike/GenerateCapsule \
-    -e \
-    -j capsule_config.json \
-    --capflag PersistAcrossReset \
-    -o corstone1000-${TARGET}-v5.uefi.capsule
-
-The invalid capsule will be located in the ``${WORKSPACE}`` directory.
+The rollback capsule will be located at
+``${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000-${TARGET}-v5.uefi.capsule``.
 
 ***************************
 Transfer Capsules to Target
@@ -1102,10 +1033,10 @@ as opposed to the on-disk method (delivery of capsules using a file on a mass st
         cd ${WORKSPACE}
         wic cp ${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000-${TARGET}-v6.uefi.capsule \
           ${ACS_STAGED_IMAGE}:1/corstone1000-${TARGET}-v6.uefi.capsule
-        wic cp ${WORKSPACE}/corstone1000-${TARGET}-v5.uefi.capsule \
+        wic cp ${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000-${TARGET}-v5.uefi.capsule \
           ${ACS_STAGED_IMAGE}:1/corstone1000-${TARGET}-v5.uefi.capsule
-        wic cp ${WORKSPACE}/corstone1000-${TARGET}-partial-v7.uefi.capsule \
-          ${ACS_STAGED_IMAGE}:1/corstone1000-${TARGET}-partial-v7.uefi.capsule
+        wic cp ${WORKSPACE}/build/tmp/deploy/images/corstone1000-${TARGET}/corstone1000-${TARGET}-v7.uefi.capsule \
+          ${ACS_STAGED_IMAGE}:1/corstone1000-${TARGET}-v7.uefi.capsule
 
 .. important::
 
@@ -1113,7 +1044,7 @@ as opposed to the on-disk method (delivery of capsules using a file on a mass st
     as doing so might inadvertently trigger the on-disk update method.
 
 MPS3
-===
+====
 
 #. Write ``${ACS_STAGED_IMAGE}`` to the ACS USB drive by following the
    `MPS3 ACS image steps <mps3-instructions-for-acs-image_>`_ and replacing
@@ -1137,11 +1068,11 @@ This will be followed by using the invalid capsule to run the rollback protectio
 Positive Full Capsule Update Test
 =================================
 
-#. Run Corstone-1000 with the ACS image containing the two capsule files:
+#. Run Corstone-1000 with the ACS image containing the capsule files:
 
     - MPS3:
 
-      #. Plug the prepared USB drive which has the IR prebuilt image and two capsules to the MPS3.
+      #. Plug the prepared USB drive which has the IR prebuilt image and three capsules to the MPS3.
       #. Power cycle the MPS3.
 
     - FVP:
@@ -1152,7 +1083,7 @@ Positive Full Capsule Update Test
 
         cd ${WORKSPACE} && tmux
 
-      #. Run the FVP within ``tmux`` with the IR prebuilt image which now also contains the two capsules:
+      #. Run the FVP within ``tmux`` with the IR prebuilt image which now also contains the three capsules:
 
       .. code-block:: console
 
@@ -1201,42 +1132,40 @@ Positive Full Capsule Update Test
 
     
     The software stack copies the capsule content to the external flash, which is shared between the Secure Enclave and the Host Processor
-    before rebooting the system.
-
-    After the first reboot, TrustedFirmware-M should apply the valid capsule and display the following log on the Secure Enclave terminal (``ttyUSB1`` for MPS3)
-    before rebooting the system a second time:
+    before rebooting the system, and the following logs should be displayed on the Secure Enclave terminal (``ttyUSB1`` for MPS3):
 
     .. code-block:: console
 
       ...
-      SysTick_Handler: counted = 10, expiring on = 360
-      SysTick_Handler: counted = 20, expiring on = 360
-      SysTick_Handler: counted = 30, expiring on = 360
-      ...
+      fwu_bootloader_install_image: enter
+      metadata_read: success: active = 0, previous = 1
+      fwu_update_metadata: enter
       metadata_write: success: active = 1, previous = 0
-      flash_full_capsule: exit
-      corstone1000_fwu_flash_image: exit: ret = 0
+      fwu_update_metadata: exit: ret = 0
+      fwu_bootloader_install_image: exit: ret = 0
       ...
 
-    The above log snippet indicates that the new capsule image is successfully applied, and the board is booting with the external flash's Bank-1.
-
-    After a second reboot, the following log should be displayed on on the Secure Enclave terminal (``ttyUSB1``):
-
-    .. code-block:: console
-
-      ...
-      fmp_set_image_info:133 Enter
-      FMP image update: image id = 0
-      FMP image update: status = 0version=6 last_attempt_version=6.
-      fmp_set_image_info:157 Exit.
-      corstone1000_fwu_host_ack: exit: ret = 0
-      ...
+    The above log snippet indicates that the new capsule image is successfully applied.
+    
+    After the first reboot, 
 
 #. Interrupt the U-Boot shell.
 
     .. code-block:: console
 
         Hit any key to stop autoboot:
+    
+    After the first reboot, TrustedFirmware-M should display the following log on the Secure Enclave terminal (``ttyUSB1`` for MPS3):
+
+    .. code-block:: console
+
+      ...
+      [INF] Starting TF-M BL1_1
+      metadata_read: success: active = 1, previous = 0
+      get_fwu_agent_state: exit: FWU Agent PSA_FWU_TRIAL (index mismatch)
+      bl1_get_active_bl2_image: booting from trial bank: 1
+      bl1_get_active_bl2_image: exit: booting from bank = 1, offset = 0x1002000
+      ...
 
 #. Run the following commands in order to run the Corstone-1000 Linux kernel.
 
@@ -1248,6 +1177,18 @@ Positive Full Capsule Update Test
         $ unzip $kernel_addr 0x90000000
         $ loadm 0x90000000 $kernel_addr_r $filesize
         $ bootefi $kernel_addr_r $fdtcontroladdr
+
+    After executing above set of commands, the following log should be displayed on the Secure Enclave terminal (``ttyUSB1``):
+
+    .. code-block:: console
+
+      ...
+      fwu_accept_image: success: fwu state is changed to regular
+      update_nv_counters: success
+      disable_host_ack_timer: timer to reset is disabled
+      FMP image update: status = 0version=6 last_attempt_version=6.
+      fwu_bootloader_mark_image_accepted: exit: ret = 0
+      ...
 
 #. The first boot after a capsule update is considered the trial stage, during which the FWU image is accepted.
    However, to view the updated contents of the EFI System Resource Table (ESRT), an additional reboot is required.
@@ -1287,7 +1228,7 @@ Positive Partial Capsule Update Test
 ====================================
 
 Follow the steps for the `positive full capsule update test <positive-full-capsule-update-test_>`__ ensuring you use
-``corstone1000-${TARGET}-partial-v7.uefi.capsule`` instead of ``corstone1000-${TARGET}-v6.uefi.capsule``.
+``corstone1000-${TARGET}-v7.uefi.capsule`` instead of ``corstone1000-${TARGET}-v6.uefi.capsule``.
 
 Once the system has fully booted again, `read the ESRT <verifying-firmware-versions-via-esrt_>`__ to
 confirm that the firmware version reflects the updated capsule.
@@ -1342,21 +1283,20 @@ Rollback Protection Capsule Update Test
     .. code-block:: console
 
       ...
-        uefi_capsule_retrieve_images: image 0 at 0xa0000070, size=15654928
-        uefi_capsule_retrieve_images: exit
-        flash_full_capsule: enter: image = 0x0xa0000070, size = 7764541, version = 5
-        ERROR: flash_full_capsule: version error
-        private_metadata_write: enter: boot_index = 1
-        private_metadata_write: success
-        fmp_set_image_info:133 Enter
-        FMP image update: image id = 0
-        FMP image update: status = 1version=6 last_attempt_version=5.
-        fmp_set_image_info:157 Exit.
-        corstone1000_fwu_flash_image: exit: ret = -1
-        fmp_get_image_info:232 Enter
-        pack_image_info:207 ImageInfo size = 105, ImageName size = 34, ImageVersionName
-        size = 36
-        fmp_get_image_info:236 Exit
+      fwu_bootloader_load_image: enter: block_offset = 0
+      FMP version: 0x5, metadata version : 0x7
+      private_metadata_write: enter: boot_index = 0
+      private_metadata_write: success
+      fmp_set_image_info:160 Enter
+      FMP image update: image id = 0
+      FMP image update: status = 1version=7 last_attempt_version=5.
+      fmp_set_image_info:184 Exit.
+      ERROR: fwu_bootloader_load_image: version error
+      remove_all_stale_partitions: Removed GPT partition 'bl2_secondary'
+      remove_all_stale_partitions: Removed GPT partition 'tfm_secondary'
+      remove_all_stale_partitions: Removed GPT partition 'FIP_B'
+      remove_all_stale_partitions: Removed GPT partition 'kernel_secondary'
+      fwu_bootloader_load_image: exit: ret = -248
       ...
 
     The Secure Enclave tries to load the new image a predetermined number of times
@@ -1619,7 +1559,7 @@ Corstone-1000 on-board non-volatile storage size is insufficient for installing 
 
                 dd if=/dev/zero of=${WORKSPACE}/fvp_distro_system_drive.img \
                 bs=1 count=0 seek=10G; sync; \
-                parted -s fvp_distro_system_drive.img mklabel gpt
+                parted -s ${WORKSPACE}/fvp_distro_system_drive.img mklabel gpt
     
         #. This MMC image will be used as the primary drive to boot the distribution.
 
@@ -1677,6 +1617,10 @@ FVP
         -C board.msd_mmc.p_mmc_file=${WORKSPACE}/fvp_distro_system_drive.img \
         -C board.msd_mmc_2.p_mmc_file=${DISTRO_INSTALLER_ISO_PATH}"
 
+    .. note::
+
+        The FVP distribution installation process can take 6-8 hours to complete.
+
     The Linux distribution will be installed on ``fvp_distro_system_drive.img``.
 
 
@@ -1685,7 +1629,7 @@ Debian Installation Extra Steps
 
 Debian installation may need some extra steps, that are indicated below:
 
-#. Answer ``Yes`` to the question ``Force grub installation to the EFI removable media path?``.
+#. Answer ``Yes`` to the question ``Install the GRUB boot loader``.
 
     If the GRUB installation fails, these are the steps to follow on the subsequent
     popups:
@@ -1844,8 +1788,7 @@ Generate Keys, Signed Image and Unsigned Image
         cd ${WORKSPACE}
 
         git clone https://gitlab.arm.com/arm-reference-solutions/iot-platform-assets \
-
-        -b CORSTONE1000-2025.12
+        -b CORSTONE1000-2026.05
 
 #. Set the current working directory to build directory's subdirectory containing the software stack build images.
 
@@ -1889,7 +1832,7 @@ MPS3
 
 #. Perform a cold boot of the MPS3.
 
-#. On the Host Processor terminal host side, stop the execution of U-Boot when prompted to do so with the message ``Press any key to stop``.
+#. On the Host Processor terminal host side, stop the execution of U-Boot when prompted to do so with the message ``Hit any key to stop autoboot``.
 
     .. warning::
 
@@ -1962,7 +1905,7 @@ FVP
 
 #. Run the software stack as described `here <running-software-stack-fvp_>`__.
 
-#. On the Host Processor terminal host side, stop the execution of U-Boot when prompted to do so with the message ``Press any key to stop``.
+#. On the Host Processor terminal host side, stop the execution of U-Boot when prompted to do so with the message ``Hit any key to stop autoboot``.
 
     .. warning::
 
@@ -2063,9 +2006,12 @@ As a result, U-Boot reads these variables and verifies the Linux kernel image be
 In a typical boot scenario, the Linux kernel image is not signed, which will prevent the system from booting due to failed image authentication.
 To resolve this, the Platform Key (one of the UEFI authenticated variables for secure boot) needs to be deleted.
 
-#. Perform a cold boot of the MPS3.
+#. For MPS3, perform a cold boot.
 
-#. On the Host Processor terminal host side, stop the execution of U-Boot when prompted to do so with the message ``Press any key to stop``.
+#. For FVP, continue in the same boot cycle in which the UEFI secure boot keys were enrolled.
+   Do not cold boot FVP before deleting the Platform Key, because the secure flash contents are not preserved across an FVP cold boot.
+
+#. On the Host Processor terminal host side, stop the execution of U-Boot when prompted to do so with the message ``Hit any key to stop autoboot``.
 
 #. On the U-Boot console, delete the Platform Key (PK).
 
@@ -2146,40 +2092,19 @@ Symmetric Multiprocessing
 
 .. warning::
 
-    Symmetric multiprocessing (SMP) mode is supported on Corstone-1000
-    with Cortex-A35 FVP and Corstone-1000 with Cortex-A320 FVP, but is disabled by default.
+    Symmetric multiprocessing (SMP) mode is supported on FVP but is disabled by default.
 
+#. Build the software stack with SMP mode enabled:
 
-#. Build the software stack with SMP mode enabled.
-
-   For Corstone-1000 with Cortex-A35 FVP:
-
-    .. code-block:: console
+   .. code-block:: console
 
         kas build meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-multicore.yml
 
-   For Corstone-1000 with Cortex-A320 FVP:
-
-    .. code-block:: console
-
-        kas build meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-a320.yml:\
-        meta-arm/kas/corstone1000-multicore.yml
-
 #. Run the Corstone-1000 FVP.
-
-   For Corstone-1000 with Cortex-A35 FVP:
 
     .. code-block:: console
 
         kas shell meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-multicore.yml \
-        -c "../meta-arm/scripts/runfvp"
-
-   For Corstone-1000 with Cortex-A320 FVP:
-
-    .. code-block:: console
-
-        kas shell meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-a320.yml:\
-        meta-arm/kas/corstone1000-multicore.yml \
         -c "../meta-arm/scripts/runfvp"
 
 #. Verify that the FVP is running the Host Processor with more than one CPU core:
@@ -2188,78 +2113,6 @@ Symmetric Multiprocessing
 
         nproc
         4                  # number of processing units
-
-Ethos-U85 NPU
--------------
-
-.. warning::
-
-    The Ethos-U85 NPU is only supported on Corstone-1000 with Cortex-A320 FVP.
-
-
-#. Clone the `iot-platform-assets` repository to your ``${WORKSPACE}``.
-
-    .. code-block:: console
-
-        cd ${WORKSPACE}
-        git clone https://git.gitlab.arm.com/arm-reference-solutions/iot-platform-assets.git \
-        -b CORSTONE1000-2025.12
-
-#. Copy the additional kas configuration file to:
-
-    .. code-block:: console
-
-        cp ${WORKSPACE}/iot-platform-assets/corstone1000/ethos-u85_test/ethos-u85-test.yml \
-        ${WORKSPACE}/meta-arm/kas/
-
-#. Copy the mesa package Git patch file to your copy of meta-arm.
-
-    .. code-block:: console
-
-        cp -f ${WORKSPACE}/iot-platform-assets/corstone1000/ethos-u85_test/0001-arm-bsp-mesa-Package-Teflon-test-runner-and-models.patch \
-        ${WORKSPACE}/meta-arm/
-
-#. Apply the Git patch to meta-arm.
-
-    .. code-block:: console
-
-        cd ${WORKSPACE}/meta-arm/
-        git apply 0001-arm-bsp-mesa-Package-Teflon-test-runner-and-models.patch
-        cd ${WORKSPACE}
-
-#. Re-Build the Corstone-1000 with Cortex-A320 FVP software stack as follows:
-
-    .. code-block:: console
-
-        kas build meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-a320.yml:\
-        meta-arm/kas/ethos-u85-test.yml
-
-#. Run the Corstone-1000 with Cortex-320 FVP:
-
-    .. code-block:: console
-
-        kas shell meta-arm/kas/corstone1000-fvp.yml:meta-arm/ci/debug.yml:meta-arm/kas/corstone1000-a320.yml:\
-        meta-arm/kas/ethos-u85-test.yml \
-        -c "../meta-arm/scripts/runfvp"
-
-#. To verify you are running the Corstone-1000 with Cortex-A320, build and run the FVP and inspect the CPU model
-   reported in ``/proc/cpuinfo`` as shown below. Inside the FVP shell, confirm the core type:
-
-
-    .. code-block:: console
-
-        grep -E 'CPU part|model name' /proc/cpuinfo
-        # Expect: CPU part : 0xd8f  (which corresponds to Cortex-A320)
-
-#. Run the `test_teflon` test application inside the FVP shell as follows:
-
-    .. code-block:: console
-
-        export TEFLON_TEST_DELEGATE=/usr/lib/libteflon.so
-        export TEFLON_TEST_DATA=/usr/share/teflon/tests
-        test_teflon --gtest_filter='Models.*'
-
-   The test completes in approximately one minute.
 
 Secure Debug
 ------------
@@ -2276,33 +2129,75 @@ For more information about this, see the following resources:
  - `Authenticated Debug Access Control Specification <https://developer.arm.com/documentation/den0101/latest/>`__
  - `Arm Corstone-1000 for MPS3 Application Note AN550, Chapter 7 <https://developer.arm.com/documentation/dai0550/latest/>`__
 
-The Secure Debug Manager API is implemented in the `Secure Debug Manager (PSA-ADAC / SDC-600) <secure-debug-manager-repo-readme_>`__ repository.
-This repository also contains the necessary files for the Arm Development Studio support.
-The build and integration instructions can be found in its `README <secure-debug-manager-repo-readme_>`__.
+#. Install `Arm Development Studio <arm-ds-website_>`__ 2026.1, or Arm
+   Development Studio Platinum 2026.b. These releases contain a built-in
+   PSA-ADAC Secure Debug Manager.
 
-The `Secure Debug Manager (PSA-ADAC / SDC-600)` repository also contains the private key and chain certificate to be used during the tests.
-The private key's public pair is provisioned into the One-Time Programmable memory in TrustedFirmware-M.
-These are dummy keys that should not be used in production.
-
-To test the Secure Debug feature, you'll need a debug probe from the `Arm ULINKpro family <arm-ulink-pro-website_>`__
-and `Arm Development Studio <arm-ds-website_>`__ versions 2022.2, 2022.c, or 2023.a.
-
-
-#. Clone the `Secure Debug Manager (PSA-ADAC / SDC-600)` repository to your workspace.
+#. Clone the `Secure Debug Manager
+   <https://github.com/ARM-software/secure-debug-manager>`__
+   repository to obtain the dummy test credentials.
 
     .. code-block:: console
 
         cd ${WORKSPACE}
         git clone https://github.com/ARM-software/secure-debug-manager.git
 
-#. Navigate into the repository directory and checkout the specific commit in the listing below.
+   Only the example private key and certificate chain are needed from this
+   repository.
+
+   The public key corresponding to these credentials is provisioned into the
+   TrustedFirmware-M One-Time Programmable memory. The supplied credentials
+   are test credentials and must not be used in production.
+
+#. Create a user configuration database based on the Arm Development Studio
+   Corstone-1000 database. The following example assumes that Arm Development
+   Studio Platinum 2026.b is installed in ``/opt/arm``:
 
     .. code-block:: console
 
-        cd ${WORKSPACE}/secure-debug-manager
-        git checkout b30d6496ca749123e86b39b161b9f70ef76106d6
+        export ARMDS_INSTALL_DIR=/opt/arm/developmentstudio_platinum-2026.b
+        export CS1000_ADAC_DB=${WORKSPACE}/armds-cs1000-adac611
 
-#. Follow the instructions in the `Secure Debug Manager (PSA-ADAC / SDC-600)'s README <secure-debug-manager-repo-readme_>`__ for the development machine setup.
+        mkdir -p "${CS1000_ADAC_DB}/Boards/Arm_Development_Boards"
+        cp -a \
+          "${ARMDS_INSTALL_DIR}/sw/debugger/configdb/Boards/Arm Development Boards/MPS3_Corstone_1000" \
+          "${CS1000_ADAC_DB}/Boards/Arm_Development_Boards/MPS3_Corstone_1000_ADAC_611"
+        cp -a "${ARMDS_INSTALL_DIR}/sw/debugger/configdb/Include" "${CS1000_ADAC_DB}/"
+        cp -a "${ARMDS_INSTALL_DIR}/sw/debugger/configdb/Schemas" "${CS1000_ADAC_DB}/"
+        cp -a "${ARMDS_INSTALL_DIR}/sw/debugger/configdb/ATP" "${CS1000_ADAC_DB}/"
+
+   If Arm Development Studio is installed elsewhere, change
+   ``ARMDS_INSTALL_DIR`` accordingly.
+
+#. Enable the built-in PSA-ADAC Secure Debug Manager in the copied database.
+   In
+   ``${CS1000_ADAC_DB}/Boards/Arm_Development_Boards/MPS3_Corstone_1000_ADAC_611/project_types.xml``,
+   add the following element alongside the existing ``dtsl_config`` parameter:
+
+    .. code-block:: xml
+
+        <secure_debug_manager type="adac_sdc600" manifest="CDB://../../../ATP/manifest.xml" device="CSAPBCOM" reset_type="nSRST"/>
+
+   This selects the built-in PSA-ADAC implementation, its authentication-token
+   provider, the SDC-600 communication device, and the board reset signal.
+
+#. Describe the Corstone-1000 debug port as DPv3. In
+   ``${CS1000_ADAC_DB}/Boards/Arm_Development_Boards/MPS3_Corstone_1000_ADAC_611/MPS3_Corstone_1000.sdf``,
+   add the following item to the ``<device_info>`` block of the ``ARMCS-DP``
+   device:
+
+    .. code-block:: xml
+
+        <device_info_item name="DP_VERSION">DPv3</device_info_item>
+
+   DPv3 is required so that Arm Development Studio uses the ADIv6 debug-port
+   addressing needed to reach ``CSAPBCOM``.
+
+   In the same file, give the copied platform a unique title:
+
+    .. code-block:: xml
+
+        <platform_info info_url="" manufacturer="Arm" title="MPS3_Corstone_1000_ADAC_611"/>
 
 #. Rebuild the software stack with Secure Debug.
 
@@ -2322,11 +2217,60 @@ and `Arm Development Studio <arm-ds-website_>`__ versions 2022.2, 2022.c, or 202
         IComPortInit                  :  383 : warn  : init       : IComPortInit: Blocked reading LPH2RA
 
 
-#. Connect the debug probe to the MPS3 using the 20-pin 1.27mm connector with the ``CS_20W_1.27MM silkscreen`` label.
+#. Open a new Arm Development Studio IDE window and add the user configuration
+   database.
 
-#. Create a debug configuration in Arm Development Studio as described in the `Secure Debug Manager (PSA-ADAC / SDC-600)'s README <secure-debug-manager-armds-integration_>`__.
+   #. Select ``Window`` > ``Preferences``.
+   #. Expand ``Arm DS`` and select ``Configuration Database``.
+   #. Select ``Add``.
+   #. Enter a descriptive name, such as ``Corstone-1000 Secure Debug``.
+      The name does not affect the connection.
+   #. Set ``Location`` to ``${WORKSPACE}/armds-cs1000-adac611``.
+   #. Select ``OK`` to close the ``Add configuration database location`` dialog.
+   #. Select ``Rebuild database``.
+   #. Select ``Apply and Close``.
 
-#. Connect the debuger to the target using the debug configuration.
+#. Create the Arm Development Studio hardware connection.
+
+   #. Select ``Create a debug connection...``.
+   #. Select ``Hardware Connection``, then select ``Next``.
+   #. Enter a descriptive debug connection name, then select ``Next``.
+      The name does not affect the connection.
+   #. In ``Target Selection``, select ``MPS3_Corstone_1000_ADAC_611``.
+   #. Select ``Finish``.
+
+#. Configure one of the following external debug connections.
+
+   To use an external `ULINKpro D <arm-ulink-pro-d-website_>`__ probe:
+
+   #. Connect the ULINKpro D probe to the MPS3 connector labelled
+      ``CS_20W_1.27MM``.
+   #. Select ``Arm`` > ``MPS3_Corstone_1000_ADAC_611`` >
+      ``Bare Metal Debug`` > ``Cortex-M0+``.
+   #. For ``Target Connection``, select ``ULINKpro D``.
+   #. Select ``Browse...``, select the detected ULINKpro D probe, and then
+      select ``Select``.
+   #. Select ``JTAG/SWJ``, set the debug clock to ``500 kHz``, and select
+      ``Connect only``.
+
+   To use an external `DSTREAM <arm-dstream-website_>`__ probe:
+
+   #. Connect the DSTREAM probe to the MPS3 connector labelled
+      ``CS_20W_1.27MM``.
+   #. Select ``Arm`` > ``MPS3_Corstone_1000_ADAC_611`` >
+      ``Bare Metal Debug`` > ``Cortex-M0+``.
+   #. For ``Target Connection``, select ``DSTREAM``.
+   #. Select ``Browse...``, select the detected DSTREAM probe, and then select
+      ``Select``.
+   #. Select ``JTAG/SWJ``, set the debug clock to ``500 kHz``, and select
+      ``Connect only``.
+
+   In both cases, use ``Cortex-M0+`` because Secure Debug runs in the Secure
+   Enclave. Do not select the host ``Cortex-A35`` connection.
+
+#. Select ``Debug``. Arm Development Studio resets the target using ``nSRST``
+   and the built-in Secure Debug Manager communicates with ``CSAPBCOM`` to
+   perform authentication.
 
 #. Provide the paths to the private key and trust chain certificate when asked by Arm Development Studio Console.
 
@@ -2335,21 +2279,21 @@ and `Arm Development Studio <arm-ds-website_>`__ versions 2022.2, 2022.c, or 202
         ...
 
         Please provide private key file path:
-        Enter file path > ${WORKSPACE}\secure-debug-manager\example\data\keys\EcdsaP256Key-3.pem
+        Enter file path > ${WORKSPACE}/secure-debug-manager/example/data/keys/EcdsaP256Key-3.pem
 
         Please provide trust chain file path:
-        Enter file path > ${WORKSPACE}\secure-debug-manager\example\data\chains\chain.EcdsaP256-3
+        Enter file path > ${WORKSPACE}/secure-debug-manager/example/data/chains/chain.EcdsaP256-3
 
         ...
 
-#. When successful authenticated, Arm Development Studio will connect to the running MPS3 and the debug features can be used.
-   The following prompt should appear in the Secure Enclave terminal (``ttyUSB1``):
+#. After authentication succeeds, verify that the image continues booting and
+   is not left waiting inside the Secure Debug authentication flow.
+   Authentication alone is not sufficient to pass the test. Confirm that the
+   Host terminal reaches the Linux login prompt:
 
     .. code-block:: console
 
-        ...
-        boot_platform_init: Corstone-1000 Secure Debug is a success.
-        ...
+        corstone1000-mps3 login:
 
 
 --------------
@@ -2357,9 +2301,8 @@ and `Arm Development Studio <arm-ds-website_>`__ versions 2022.2, 2022.c, or 202
 *Copyright (c) 2022-2026, Arm Limited. All rights reserved.*
 
 .. _arm-developer-fvp: https://developer.arm.com/tools-and-software/open-source-software/arm-platforms-software/arm-ecosystem-fvps
-.. _secure-debug-manager-repo-readme: https://github.com/ARM-software/secure-debug-manager/tree/master?tab=readme-ov-file#secure-debug-manager-psa-adac--sdc-600
-.. _secure-debug-manager-armds-integration: https://github.com/ARM-software/secure-debug-manager?tab=readme-ov-file#arm-development-studio-integration
-.. _meta-arm-repository-release-branch: https://docs.yoctoproject.org/next/migration-guides/migration-5.3.html
-.. _arm-ulink-pro-website: https://www.arm.com/products/development-tools/debug-probes/ulink-pro
+.. _meta-arm-repository-release-branch: https://docs.yoctoproject.org/next/migration-guides/migration-6.0.html
 .. _arm-ds-website: https://www.arm.com/products/development-tools/embedded-and-software/arm-development-studio
+.. _arm-ulink-pro-d-website: https://www.arm.com/products/development-tools/debug-probes/ulink-pro
+.. _arm-dstream-website: https://www.arm.com/products/development-tools/debug-probes/dstream-st
 .. _edk2-repository: https://github.com/tianocore/edk2
