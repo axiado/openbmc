@@ -7,7 +7,7 @@ DEPENDS += " \
         sdbusplus \
         systemd \
         "
-SRCREV = "3507132fbc886ef24f9a057a0d55db0bd7f62f04"
+SRCREV = "b2f69ee615b7ae34acdb262ebc8cc9bc19a34cea"
 PV = "1.0+git${SRCPV}"
 PR = "r1"
 
@@ -45,4 +45,4 @@ do_write_config:append() {
 # The write-config needs to happen after the unpack and patch steps.
 # Unpack is what creates the original source.  Someone could apply patches to
 # the repository that affects meson.options.
-do_write_config[depends] += "${PN}:do_unpack ${PN}:do_patch"
+addtask write_config after do_unpack do_patch before do_configure

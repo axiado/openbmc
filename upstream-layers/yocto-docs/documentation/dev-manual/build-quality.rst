@@ -1,7 +1,7 @@
 .. SPDX-License-Identifier: CC-BY-SA-2.0-UK
 
-Maintaining Build Output Quality
-********************************
+Maintaining Build Output Quality with ``buildhistory``
+******************************************************
 
 Many factors can influence the quality of a build. For example, if you
 upgrade a recipe to use a new version of an upstream software package or
@@ -35,8 +35,8 @@ Enabling and Disabling Build History
 
 Build history is disabled by default. To enable it, add the following
 :term:`INHERIT` statement and set the :term:`BUILDHISTORY_COMMIT` variable to
-"1" at the end of your ``conf/local.conf`` file found in the
-:term:`Build Directory`::
+"1" in a :term:`configuration file`, such as the
+:ref:`structure-build-conf-local.conf` file::
 
    INHERIT += "buildhistory"
    BUILDHISTORY_COMMIT = "1"
@@ -53,7 +53,7 @@ build output information and commit it as a single commit to a local
    during the build.
 
 You can disable build history by removing the previous statements from
-your ``conf/local.conf`` file.
+your :term:`configuration file`.
 
 Understanding What the Build History Contains
 =============================================
@@ -134,7 +134,7 @@ You can use the
 ``buildhistory-collect-srcrevs`` command with the ``-a`` option to
 collect the stored :term:`SRCREV` values from build history and report them
 in a format suitable for use in global configuration (e.g.,
-``local.conf`` or a distro include file) to override floating
+a distro include :term:`configuration file`) to override floating
 :term:`AUTOREV` values to a fixed set of revisions. Here is some example
 output from this command::
 
@@ -242,8 +242,8 @@ Here is an example of ``image-info.txt``:
    BAD_RECOMMENDATIONS =
    NO_RECOMMENDATIONS =
    PACKAGE_EXCLUDE =
-   ROOTFS_POSTPROCESS_COMMAND = write_package_manifest; license_create_manifest; cve_check_write_rootfs_manifest;   ssh_allow_empty_password;  ssh_allow_root_login;  postinst_enable_logging;  rootfs_update_timestamp;   write_image_test_data;   empty_var_volatile;   sort_passwd; rootfs_reproducible;
-   IMAGE_POSTPROCESS_COMMAND =  buildhistory_get_imageinfo ;
+   ROOTFS_POSTPROCESS_COMMAND = ssh_allow_empty_password  ssh_allow_root_login  postinst_enable_logging  rootfs_update_timestamp   write_image_test_data   empty_var_volatile   sort_passwd rootfs_reproducible
+   IMAGE_POSTPROCESS_COMMAND =  buildhistory_get_imageinfo
    IMAGESIZE = 9265
 
 Other than ``IMAGESIZE``,
@@ -260,8 +260,7 @@ dependency graphs, so you can see why something was pulled into the
 image. If you are just interested in this information and not interested
 in collecting specific package or SDK information, you can enable
 writing only image information without any history by adding the
-following to your ``conf/local.conf`` file found in the
-:term:`Build Directory`::
+following to a :term:`configuration file`::
 
    INHERIT += "buildhistory"
    BUILDHISTORY_COMMIT = "0"
@@ -305,8 +304,8 @@ The following list shows the files produced for SDKs:
    specific to the extensible SDK although you can set it differently if
    you would like to pull in specific files from the standard SDK.
 
-   The default files are ``conf/local.conf``, ``conf/bblayers.conf``,
-   ``conf/auto.conf``, ``conf/locked-sigs.inc``, and
+   The default files are :ref:`structure-build-conf-local.conf`, :ref:`structure-build-conf-bblayers.conf`,
+   :ref:`structure-build-conf-auto.conf`, ``conf/locked-sigs.inc``, and
    ``conf/devtool.conf``. Thus, for an extensible SDK, these files get
    copied into the ``sdk-files`` directory.
 
@@ -358,7 +357,7 @@ You can examine build history output from the command line or from a web
 interface.
 
 To see any changes that have occurred (assuming you have
-:term:`BUILDHISTORY_COMMIT` = "1"),
+:term:`BUILDHISTORY_COMMIT` = "1"),
 you can simply use any Git command that allows you to view the history
 of a repository. Here is one method::
 

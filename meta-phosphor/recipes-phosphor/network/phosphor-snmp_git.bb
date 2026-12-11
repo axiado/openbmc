@@ -8,7 +8,7 @@ DEPENDS += "sdbusplus ${PYTHON_PN}-sdbus++-native"
 DEPENDS += "phosphor-dbus-interfaces"
 DEPENDS += "phosphor-logging"
 DEPENDS += "net-snmp"
-SRCREV = "dd80a0948b4775da1804bc9c956681ecb1361da1"
+SRCREV = "17ab4d9b3b2f74f4c7f862e848df09725dfd611d"
 PV = "0.1+git${SRCPV}"
 PR = "r1"
 

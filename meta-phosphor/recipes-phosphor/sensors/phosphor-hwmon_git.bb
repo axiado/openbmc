@@ -11,7 +11,7 @@ DEPENDS += " \
         gpioplus \
         cli11 \
         "
-SRCREV = "fb3356aa0e41f482c05c8a98f20ba6c0d91f33d8"
+SRCREV = "8b1bcac934bf7e0d121b8a4d2087847f82231103"
 PACKAGECONFIG ??= ""
 PACKAGECONFIG[use-dev-path] = "-Dalways-use-devpath=enabled, -Dalways-use-devpath=disabled"
 PACKAGECONFIG[use-bus-device] = "-Duse-bus-device=enabled, -Duse-bus-device=disabled"
